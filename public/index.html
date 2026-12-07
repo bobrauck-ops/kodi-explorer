@@ -253,7 +253,8 @@ async function route() {
   if (!(parts[0] === 'g' && GRAPH.leaving)) view.innerHTML = '<p class="msg">Loading…</p>';
   // toggle between the graph view and the list view of the same item
   const alt = $('#alt');
-  if (parts[0] === 'g' && parts[1] && parts[1] !== 'artist' && parts[1] !== 'album') {   // music has no list view yet alt.textContent = '☰ List view'; alt.href = '#/' + parts.slice(1).join('/'); alt.style.display = ''; }
+  // Music has no list view yet.
+  if (parts[0] === 'g' && parts[1] && parts[1] !== 'artist' && parts[1] !== 'album') { alt.textContent = '☰ List view'; alt.href = '#/' + parts.slice(1).join('/'); alt.style.display = ''; }
   else if (['movie', 'person', 'company', 'year', 'genre', 'tv', 'network', 'tvyear', 'tvgenre'].includes(parts[0])) { alt.textContent = '◇ Graph view'; alt.href = '#/g/' + parts.join('/'); alt.style.display = ''; }
   else alt.style.display = 'none';
   try {
