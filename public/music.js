@@ -5,7 +5,8 @@
 
 const MUSIC = { spotify: null, current: null };
 const MB_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const CAA = 'https://coverartarchive.org/release-group/';
+// Album covers come through our own server, which keeps a copy of each (see music.js in the project folder).
+const cover = (id, size) => '/cover/' + id + '/' + size;
 
 async function mb(p, params = {}) {
   const u = new URL('/mb/' + p, location.origin);
@@ -35,7 +36,7 @@ const creditName = (ac) => (ac || []).map((c) => c.name + (c.joinphrase || '')).
 // ---------- nodes ----------
 const artistNode = (a, sub) => ({ kind: 'artist', label: a.name, sub: sub || '', href: '#/g/artist/' + a.id });
 const albumNode = (rg, sub) => ({
-  kind: 'album', label: rg.title, img: CAA + rg.id + '/front-250', href: '#/g/album/' + rg.id,
+  kind: 'album', label: rg.title, img: cover(rg.id, 250), href: '#/g/album/' + rg.id,
   sub: sub !== undefined ? sub : (rg['first-release-date'] || '').slice(0, 4),
 });
 
@@ -135,7 +136,7 @@ async function loadAlbumFocus(id) {
   trackList.forEach((t, i) => { t.n = i + 1; });   // position on the whole album, for Spotify
   const genres = (rg.genres || []).sort((x, y) => (y.count || 0) - (x.count || 0)).slice(0, 2).map((x) => x.name);
   return {
-    type: 'album', id, title: rg.title, music: true, img: CAA + id + '/front-500', year: +yr || 0, tracks: trackList,
+    type: 'album', id, title: rg.title, music: true, img: cover(id, 500), year: +yr || 0, tracks: trackList,
     artistName: creditName(rg['artist-credit']),
     spotifyId: spotifyIdFrom(r && r.relations, 'album') || spotifyIdFrom(rg.relations, 'album'),
     sub: [creditName(rg['artist-credit']), yr, tracks.length ? tracks.length + ' tracks' : '', ...genres].filter(Boolean).join(' · '),
@@ -273,7 +274,7 @@ function pickAlbums() {
 }
 function musicHomeCards() {
   return MUSIC_HOME.picks.map((a, i) => {
-    const n = { label: a.title, img: CAA + a.id + '/front-250', href: '#/g/album/' + a.id, sub: a.artist + (a.year ? ' · ' + a.year : '') };
+    const n = { label: a.title, img: cover(a.id, 250), href: '#/g/album/' + a.id, sub: a.artist + (a.year ? ' · ' + a.year : '') };
     return musicCard(n).replace('class="card"', `class="card" title="${esc(a.awards.join('\n'))}" style="animation-delay:${Math.min(i * 18, 360)}ms"`)
       .replace('<div class="s">', `<div class="s">${a.winner ? '🏆 ' : ''}`);
   }).join('');

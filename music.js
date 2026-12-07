@@ -3,6 +3,8 @@
 //   (their rule is one per second), retried on 503, and cached on disk in cache/musicbrainz/.
 // - Spotify, signed in with "Authorization Code with PKCE" (no client secret needed). The tokens are kept on this
 //   computer in spotify-token.json and never sent to the browser.
+// - GET /cover/<album id>/<250|500>  album cover, downloaded once from the Cover Art Archive and kept in cache/covers/.
+//   When the server starts it fetches, in the background, the covers of every album the Music home page can show.
 //     GET  /spotify/status            -> { configured, connected }
 //     GET  /spotify/login?return=...  -> sends you to Spotify to approve the app
 //     GET  /spotify/callback          -> Spotify sends you back here (must match the Redirect URI in the Spotify app)
@@ -78,6 +80,54 @@ module.exports = function music(cfg, root, port) {
       res.end(JSON.stringify({ error: 'MusicBrainz request failed: ' + e.message }));
     }
   }
+
+  // ---------------- album covers ----------------
+  // The Cover Art Archive answers by redirecting to the Internet Archive, which can take several seconds per image.
+  // Each cover is fetched once and then served from disk. A missing cover is remembered for a week (a ".none" file).
+  const COVERS = path.join(root, 'cache', 'covers');
+  const coverFile = (id, size) => path.join(COVERS, id + '-' + size + '.jpg');
+  const inflight = new Map();
+  function getCover(id, size) {
+    const f = coverFile(id, size), none = f + '.none';
+    if (fs.existsSync(f)) return Promise.resolve(f);
+    try { if (Date.now() - fs.statSync(none).mtimeMs < 7 * DAY) return Promise.resolve(null); } catch (e) { /* not marked missing */ }
+    const key = id + size;
+    if (inflight.has(key)) return inflight.get(key);
+    const job = (async () => {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const r = await fetch(`https://coverartarchive.org/release-group/${id}/front-${size}`, { headers: { 'User-Agent': MB_UA }, signal: ctl.signal });
+        fs.mkdirSync(COVERS, { recursive: true });
+        if (r.status === 404) { fs.writeFileSync(none, ''); return null; }
+        if (!r.ok) return null;                          // a temporary problem: try again next time
+        const buf = Buffer.from(await r.arrayBuffer());
+        fs.writeFileSync(f + '.tmp', buf); fs.renameSync(f + '.tmp', f);   // never leave half a file behind
+        return f;
+      } catch (e) { return null; }
+      finally { clearTimeout(t); inflight.delete(key); }
+    })();
+    inflight.set(key, job);
+    return job;
+  }
+  async function cover(req, res, m) {
+    const f = await getCover(m[1], m[2]);
+    if (!f) { res.writeHead(404, { 'Cache-Control': 'max-age=3600' }); return res.end(); }
+    // A cover never changes, so the browser may keep it for a year.
+    res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable' });
+    fs.createReadStream(f).pipe(res);
+  }
+  // Fetch every home-page cover ahead of time, four at a time, starting a few seconds after the server starts.
+  setTimeout(async () => {
+    let ids = [];
+    try { ids = JSON.parse(fs.readFileSync(path.join(root, 'public', 'data', 'music-home.json'), 'utf8')).albums.map((a) => a.id); } catch (e) { return; }
+    const todo = ids.filter((id) => !fs.existsSync(coverFile(id, 250)) && !fs.existsSync(coverFile(id, 250) + '.none'));
+    if (!todo.length) return;
+    console.log(`[covers] downloading ${todo.length} album covers in the background`);
+    let done = 0;
+    const worker = async () => { while (todo.length) { await getCover(todo.shift(), '250'); if (++done % 100 === 0) console.log(`[covers] ${done} done`); } };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    console.log('[covers] all home-page covers are on disk');
+  }, 5000);
 
   // ---------------- Spotify ----------------
   const CLIENT_ID = cfg.spotifyClientId && !/PASTE/.test(cfg.spotifyClientId) ? cfg.spotifyClientId : '';
@@ -333,6 +383,8 @@ module.exports = function music(cfg, root, port) {
   return function handle(req, res, url) {
     const p = url.pathname;
     if (req.method === 'GET' && p.startsWith('/mb/')) { proxyMb(req, res, url); return true; }
+    const cm = req.method === 'GET' && p.match(/^\/cover\/([0-9a-f-]{36})\/(250|500)$/);
+    if (cm) { cover(req, res, cm); return true; }
     if (req.method === 'GET' && p === '/spotify/status') { json(res, 200, { configured: !!CLIENT_ID, connected: !!(token && token.refresh_token) }); return true; }
     if (req.method === 'GET' && p === '/spotify/login') { login(req, res, url); return true; }
     if (req.method === 'GET' && p === '/spotify/callback') { callback(req, res, url); return true; }

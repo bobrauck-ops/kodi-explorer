@@ -44,7 +44,9 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
 - **Music** (fourth home tab, prototype): the tab opens with **30 random acclaimed albums** (🏆 = winner), drawn from
   every winner and nominee of the Grammy Album of the Year, the Grammy album awards for rap, rock, alternative, R&B,
   pop vocal and country, and the Mercury Prize (about 1,570 albums, mostly from the 1990s on). **New selection** draws
-  another 30 without repeats. Covers can take a few seconds to appear the first time. The list is stored in
+  another 30 without repeats. Covers are kept on this Mac in `cache/covers/` (about 40 MB): when Kodi Explorer starts it
+  downloads any home-page covers it does not have yet in the background (about 10 minutes the first time), and every
+  other cover is saved the first time it is shown, so covers appear instantly after that. The list is stored in
   `public/data/music-home.json`; to update it (for example after the next Grammys) run
   `node scripts/build-music-home.js` (the first run took about an hour; later runs only look up new albums).
   Or search for an artist or band, then click through their **members**, the bands
