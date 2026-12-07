@@ -1,0 +1,262 @@
+// Music for Kodi Explorer (prototype), server side. No dependencies.
+// - GET /mb/<entity>[/<mbid>]?...  MusicBrainz web service, one request at a time at most once every 1.1 s
+//   (their rule is one per second), retried on 503, and cached on disk in cache/musicbrainz/.
+// - Spotify, signed in with "Authorization Code with PKCE" (no client secret needed). The tokens are kept on this
+//   computer in spotify-token.json and never sent to the browser.
+//     GET  /spotify/status            -> { configured, connected }
+//     GET  /spotify/login?return=...  -> sends you to Spotify to approve the app
+//     GET  /spotify/callback          -> Spotify sends you back here (must match the Redirect URI in the Spotify app)
+//     GET  /spotify/artist?id=...     -> { image } artist photo for the centre of the graph
+//     POST /spotify/play {kind:'album'|'artist', spotifyId?, title, artist, year?} -> plays it in the Spotify app
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { execFile } = require('child_process');
+
+module.exports = function music(cfg, root, port) {
+  // ---------------- MusicBrainz ----------------
+  // MusicBrainz asks every application to say who it is, with a way to contact the maintainer.
+  const MB_UA = cfg.musicbrainzUserAgent || 'KodiExplorer/0.1 ( https://github.com/bobrauck-ops/kodi-explorer )';
+  const MB_GAP_MS = 1100;
+  const CACHE = path.join(root, 'cache', 'musicbrainz');
+  const DAY = 24 * 3600 * 1000;
+  let mbQueue = Promise.resolve(), mbLast = 0;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function mbFetch(url) {
+    // Chain every request so that, however many arrive together, they leave one at a time.
+    const run = mbQueue.then(async () => {
+      for (let attempt = 0; ; attempt++) {
+        const wait = mbLast + MB_GAP_MS - Date.now();
+        if (wait > 0) await sleep(wait);
+        mbLast = Date.now();
+        const r = await fetch(url, { headers: { 'User-Agent': MB_UA, Accept: 'application/json' } });
+        // 503 = "try again shortly". It is usually MusicBrainz shedding load for everyone (X-RateLimit-Zone: global or
+        // search), not a complaint about us, so wait as long as it asks (Retry-After), a little longer each time.
+        if (r.status === 503 && attempt < 6) {
+          const after = (parseInt(r.headers.get('retry-after'), 10) || 1) * 1000;
+          console.log(`[musicbrainz] busy (${r.headers.get('x-ratelimit-zone') || '503'}), retrying in ${(after + attempt * 700) / 1000}s`);
+          await r.arrayBuffer().catch(() => {});
+          await sleep(after + attempt * 700);
+          continue;
+        }
+        return { status: r.status, body: await r.text() };
+      }
+    });
+    mbQueue = run.catch(() => {});
+    return run;
+  }
+
+  const MB_ENTITIES = /^\/mb\/(artist|release-group|release|recording)(\/[0-9a-f-]{36})?$/;
+  async function proxyMb(req, res, url) {
+    const m = url.pathname.match(MB_ENTITIES);
+    if (!m) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"error":"not a MusicBrainz path this app uses"}'); }
+    const target = new URL('https://musicbrainz.org/ws/2/' + m[1] + (m[2] || ''));
+    url.searchParams.forEach((v, k) => target.searchParams.set(k, v));
+    target.searchParams.set('fmt', 'json');
+    const key = crypto.createHash('sha1').update(target.href).digest('hex');
+    const file = path.join(CACHE, key + '.json');
+    // Searches change as people edit; look-ups of one artist or album hardly ever do.
+    const maxAge = target.searchParams.has('query') ? DAY : 30 * DAY;
+    try {
+      const st = fs.statSync(file);
+      if (Date.now() - st.mtimeMs < maxAge) {
+        res.writeHead(200, { 'Content-Type': 'application/json', 'X-Cache': 'hit' });
+        return fs.createReadStream(file).pipe(res);
+      }
+    } catch (e) { /* not cached yet */ }
+    try {
+      const { status, body } = await mbFetch(target.href);
+      if (status === 200) { fs.mkdirSync(CACHE, { recursive: true }); fs.writeFileSync(file, body); }
+      res.writeHead(status === 200 ? 200 : status, { 'Content-Type': 'application/json', 'X-Cache': 'miss' });
+      res.end(status === 200 ? body : JSON.stringify({ error: status === 503 ? 'MusicBrainz is busy right now. Please try again in a minute.' : 'MusicBrainz answered HTTP ' + status }));
+    } catch (e) {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'MusicBrainz request failed: ' + e.message }));
+    }
+  }
+
+  // ---------------- Spotify ----------------
+  const CLIENT_ID = cfg.spotifyClientId && !/PASTE/.test(cfg.spotifyClientId) ? cfg.spotifyClientId : '';
+  // Must be exactly the Redirect URI saved in the Spotify app (Spotify does not accept "localhost").
+  const REDIRECT = `http://127.0.0.1:${port}/spotify/callback`;
+  const SCOPES = 'user-read-playback-state user-modify-playback-state';
+  const TOKEN_FILE = path.join(root, 'spotify-token.json');
+  const pending = new Map();   // state -> { verifier, back, at }
+  let token = null;
+  try { token = JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf8')); } catch (e) { token = null; }
+  const saveToken = () => fs.writeFileSync(TOKEN_FILE, JSON.stringify(token), { mode: 0o600 });
+
+  const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+  const b64url = (buf) => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  // Only ever send the browser back to this app, whichever of its two addresses it was opened on.
+  const okOrigin = (h) => h === `localhost:${port}` || h === `127.0.0.1:${port}`;
+
+  function login(req, res, url) {
+    if (!CLIENT_ID) { res.writeHead(400, { 'Content-Type': 'text/plain' }); return res.end('Add spotifyClientId to config.json first.'); }
+    const verifier = b64url(crypto.randomBytes(48));
+    const state = b64url(crypto.randomBytes(16));
+    const host = okOrigin(req.headers.host) ? req.headers.host : `127.0.0.1:${port}`;
+    const ret = (url.searchParams.get('return') || '').startsWith('#/') ? url.searchParams.get('return') : '#/music';
+    pending.set(state, { verifier, back: `http://${host}/${ret}`, at: Date.now() });
+    for (const [k, v] of pending) if (Date.now() - v.at > 15 * 60 * 1000) pending.delete(k);
+    const a = new URL('https://accounts.spotify.com/authorize');
+    Object.entries({
+      client_id: CLIENT_ID, response_type: 'code', redirect_uri: REDIRECT, scope: SCOPES, state,
+      code_challenge_method: 'S256', code_challenge: b64url(crypto.createHash('sha256').update(verifier).digest()),
+    }).forEach(([k, v]) => a.searchParams.set(k, v));
+    res.writeHead(302, { Location: a.href }); res.end();
+  }
+
+  async function tokenRequest(params) {
+    const r = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: CLIENT_ID, ...params }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error('Spotify sign-in failed: ' + (j.error_description || j.error || 'HTTP ' + r.status));
+    token = {
+      access_token: j.access_token,
+      refresh_token: j.refresh_token || (token && token.refresh_token),
+      expires_at: Date.now() + (j.expires_in || 3600) * 1000,
+    };
+    saveToken();
+  }
+
+  async function callback(req, res, url) {
+    const p = pending.get(url.searchParams.get('state') || '');
+    const page = (msg) => { res.writeHead(400, { 'Content-Type': 'text/html' }); res.end(`<p style="font:16px system-ui">${msg} <a href="/#/music">Back to Kodi Explorer</a></p>`); };
+    if (!p) return page('This Spotify sign-in link has expired. Please try again.');
+    pending.delete(url.searchParams.get('state'));
+    if (url.searchParams.get('error')) return page('Spotify sign-in was cancelled (' + String(url.searchParams.get('error')).replace(/[^\w ]/g, '') + ').');
+    try { await tokenRequest({ grant_type: 'authorization_code', code: url.searchParams.get('code') || '', redirect_uri: REDIRECT, code_verifier: p.verifier }); }
+    catch (e) { return page(e.message.replace(/[<>&]/g, '')); }
+    console.log('[spotify] connected');
+    res.writeHead(302, { Location: p.back }); res.end();
+  }
+
+  async function accessToken() {
+    if (!token || !token.refresh_token) return null;
+    if (Date.now() > token.expires_at - 60 * 1000) {
+      try { await tokenRequest({ grant_type: 'refresh_token', refresh_token: token.refresh_token }); }
+      catch (e) { console.log('[spotify] refresh failed:', e.message); token = null; try { fs.unlinkSync(TOKEN_FILE); } catch (x) { /* gone */ } return null; }
+    }
+    return token.access_token;
+  }
+
+  async function api(method, p, body) {
+    const t = await accessToken();
+    if (!t) { const e = new Error('Not connected to Spotify'); e.code = 'NOAUTH'; throw e; }
+    const r = await fetch('https://api.spotify.com/v1' + p, {
+      method, headers: { Authorization: 'Bearer ' + t, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (r.status === 204) return null;
+    const j = await r.json().catch(() => null);
+    if (!r.ok) {
+      const e = new Error((j && j.error && j.error.message) || 'Spotify answered HTTP ' + r.status);
+      e.status = r.status; e.reason = j && j.error && j.error.reason; throw e;
+    }
+    return j;
+  }
+
+  // ---- finding the album or artist on Spotify ----
+  // "OK Computer (Remastered)" / "OK Computer - Deluxe Edition" -> "ok computer"
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/\s*[([].*?(remaster|deluxe|edition|version|anniversary|expanded|mono|stereo|bonus).*?[)\]]/g, '')
+    .replace(/\s+-\s+.*(remaster|deluxe|edition|version|anniversary|expanded).*$/, '')
+    .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+
+  async function findAlbum(title, artist, year) {
+    const tries = [`album:${title} artist:${artist}`, `${title} ${artist}`];
+    for (const q of tries) {
+      const d = await api('GET', '/search?type=album&limit=10&q=' + encodeURIComponent(q));
+      let best = null;
+      for (const a of (d && d.albums && d.albums.items) || []) {
+        if (!a) continue;
+        const sameTitle = norm(a.name) === norm(title);
+        const sameArtist = (a.artists || []).some((x) => norm(x.name) === norm(artist));
+        if (!sameArtist && !sameTitle) continue;
+        const y = parseInt(a.release_date, 10), dy = year && y ? Math.abs(y - year) : 0;
+        const score = (sameTitle ? 100 : 0) + (sameArtist ? 50 : 0) + (a.album_type === 'album' ? 10 : 0) - Math.min(dy, 30);
+        if (!best || score > best.score) best = { score, a, sure: sameTitle && sameArtist };
+      }
+      if (best) return { uri: best.a.uri, name: best.a.name, artist: (best.a.artists || []).map((x) => x.name).join(', '), year: (best.a.release_date || '').slice(0, 4), sure: best.sure };
+    }
+    return null;
+  }
+
+  async function findArtist(name) {
+    const d = await api('GET', '/search?type=artist&limit=10&q=' + encodeURIComponent(name));
+    const items = ((d && d.artists && d.artists.items) || []).filter(Boolean);
+    const exact = items.filter((a) => norm(a.name) === norm(name));
+    const a = exact[0] || items[0];
+    return a ? { uri: a.uri, name: a.name, sure: exact.length === 1 } : null;
+  }
+
+  // ---- choosing where to play ----
+  async function pickDevice() {
+    const list = async () => ((await api('GET', '/me/player/devices')) || {}).devices || [];
+    let ds = await list();
+    if (!ds.length && process.platform === 'darwin') {
+      // Nothing to play on: open the Spotify app on this Mac and wait for it to show up.
+      await new Promise((res) => execFile('open', ['-g', '-b', 'com.spotify.client'], () => res()));
+      for (let i = 0; i < 15 && !ds.length; i++) { await sleep(1000); ds = await list(); }
+    }
+    if (!ds.length) return null;
+    return ds.find((d) => d.is_active) || ds.find((d) => d.type === 'Computer') || ds[0];
+  }
+
+  async function play(req, res) {
+    let body = '';
+    for await (const c of req) body += c;
+    let p;
+    try { p = JSON.parse(body || '{}'); } catch (e) { return json(res, 400, { error: 'Bad request' }); }
+    if (!['album', 'artist'].includes(p.kind)) return json(res, 400, { error: 'kind must be album or artist' });
+    const sid = /^[A-Za-z0-9]{22}$/.test(p.spotifyId || '') ? p.spotifyId : '';
+    try {
+      let match;
+      if (sid) match = { uri: `spotify:${p.kind}:${sid}`, name: p.title || p.artist, sure: true, linked: true };
+      else if (p.kind === 'album') match = await findAlbum(String(p.title || ''), String(p.artist || ''), parseInt(p.year, 10) || 0);
+      else match = await findArtist(String(p.artist || p.title || ''));
+      if (!match) return json(res, 404, { error: `Could not find “${p.title || p.artist}” on Spotify.` });
+      const dev = await pickDevice();
+      if (!dev) return json(res, 409, { error: 'No Spotify player found. Open the Spotify app (on this Mac or your phone) and try again.' });
+      console.log('[spotify] play', match.uri, 'on', dev.name);
+      await api('PUT', '/me/player/play?device_id=' + encodeURIComponent(dev.id), { context_uri: match.uri });
+      json(res, 200, { ok: true, match, device: dev.name });
+    } catch (e) {
+      if (e.code === 'NOAUTH') return json(res, 401, { error: 'Not connected to Spotify', login: true });
+      if (e.reason === 'PREMIUM_REQUIRED') return json(res, 403, { error: 'Spotify says this needs a Premium account.' });
+      console.log('[spotify] ERROR:', e.message);
+      json(res, 502, { error: 'Spotify: ' + e.message });
+    }
+  }
+
+  const artistImages = new Map();
+  async function artistImage(req, res, url) {
+    const id = url.searchParams.get('id') || '';
+    if (!/^[A-Za-z0-9]{22}$/.test(id)) return json(res, 400, { error: 'bad id' });
+    if (artistImages.has(id)) return json(res, 200, { image: artistImages.get(id) });
+    try {
+      const a = await api('GET', '/artists/' + id);
+      const imgs = (a && a.images) || [];
+      // The images come largest first; take the smallest one that is still at least 300 px.
+      const img = (imgs.filter((i) => (i.width || 0) >= 300).pop() || imgs[0] || {}).url || '';
+      artistImages.set(id, img);
+      json(res, 200, { image: img });
+    } catch (e) { json(res, e.code === 'NOAUTH' ? 401 : 502, { error: e.message }); }
+  }
+
+  // Returns true if it handled the request.
+  return function handle(req, res, url) {
+    const p = url.pathname;
+    if (req.method === 'GET' && p.startsWith('/mb/')) { proxyMb(req, res, url); return true; }
+    if (req.method === 'GET' && p === '/spotify/status') { json(res, 200, { configured: !!CLIENT_ID, connected: !!(token && token.refresh_token) }); return true; }
+    if (req.method === 'GET' && p === '/spotify/login') { login(req, res, url); return true; }
+    if (req.method === 'GET' && p === '/spotify/callback') { callback(req, res, url); return true; }
+    if (req.method === 'GET' && p === '/spotify/artist') { artistImage(req, res, url); return true; }
+    if (req.method === 'POST' && p === '/spotify/play') { play(req, res); return true; }
+    return false;
+  };
+};

@@ -1,6 +1,7 @@
 // Kodi Explorer - tiny local server (no dependencies, Node 18+).
 // - Serves the UI from ./public
 // - Proxies GET /tmdb/* to the TMDB API, adding your key server-side
+// - /mb/* and /spotify/* for the Music tab (see music.js)
 // - POST /kodi/play {tmdbId} (movie) or {tmdbId, type:'tv', season, episode} tells Kodi to play it via TMDb Helper
 const http = require('http');
 const fs = require('fs');
@@ -18,6 +19,7 @@ const PORT = cfg.listenPort || 3000;
 // Listen on this computer only. Anything else on the same Wi-Fi could otherwise use your TMDB key and press Play in Kodi.
 const HOST = cfg.listenHost || '127.0.0.1';
 const PUBLIC = path.join(__dirname, 'public');
+const music = require('./music.js')(cfg, __dirname, PORT);   // MusicBrainz + Spotify (see music.js)
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 function tmdbHeaders() {
@@ -201,6 +203,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   if (req.method === 'GET' && url.pathname.startsWith('/tmdb/')) return proxyTmdb(req, res, url);
   if (req.method === 'POST' && url.pathname === '/kodi/play') return playOnKodi(req, res);
+  if (music(req, res, url)) return;
   if (req.method === 'GET') {
     const file = path.join(PUBLIC, url.pathname === '/' ? 'index.html' : url.pathname);
     if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end('Not found'); }

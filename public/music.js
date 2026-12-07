@@ -1,0 +1,215 @@
+// Music (prototype): artists and albums from MusicBrainz, drawn in the same radial graph as films,
+// with "Play on Spotify". The server (music.js in the project folder) talks to MusicBrainz and Spotify.
+// Relies on globals from index.html (view, esc, toast, pushTrail, card) and graph.js (GRAPH, dedupe, short),
+// and homeTabsHtml() from home.js.
+
+const MUSIC = { spotify: null };
+const MB_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const CAA = 'https://coverartarchive.org/release-group/';
+
+async function mb(p, params = {}) {
+  const u = new URL('/mb/' + p, location.origin);
+  Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+  const r = await fetch(u);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'MusicBrainz error ' + r.status);
+  return j;
+}
+async function spotifyStatus(fresh) {
+  if (!MUSIC.spotify || fresh) {
+    try { MUSIC.spotify = await (await fetch('/spotify/status')).json(); } catch (e) { MUSIC.spotify = { configured: false, connected: false }; }
+  }
+  return MUSIC.spotify;
+}
+const spotifyLogin = () => { location.href = '/spotify/login?return=' + encodeURIComponent(location.hash || '#/music'); };
+const spotifyIdFrom = (rels, kind) => {
+  for (const r of rels || []) {
+    const m = r.url && r.url.resource && r.url.resource.match(new RegExp('open\\.spotify\\.com/' + kind + '/([A-Za-z0-9]{22})'));
+    if (m) return m[1];
+  }
+  return '';
+};
+const yearsOf = (ls) => (!ls || !ls.begin ? '' : ls.begin.slice(0, 4) + (ls.ended ? '–' + (ls.end ? ls.end.slice(0, 4) : '') : '–'));
+const creditName = (ac) => (ac || []).map((c) => c.name + (c.joinphrase || '')).join('');
+
+// ---------- nodes ----------
+const artistNode = (a, sub) => ({ kind: 'artist', label: a.name, sub: sub || '', href: '#/g/artist/' + a.id });
+const albumNode = (rg, sub) => ({
+  kind: 'album', label: rg.title, img: CAA + rg.id + '/front-250', href: '#/g/album/' + rg.id,
+  sub: sub !== undefined ? sub : (rg['first-release-date'] || '').slice(0, 4),
+});
+
+// An artist's albums: studio albums first-to-last; if they have none (a composer, a DJ), everything.
+async function artistAlbums(id) {
+  const d = await mb('release-group', { artist: id, limit: 100 });
+  const all = (d['release-groups'] || []).filter((g) => g['first-release-date']);
+  const studio = all.filter((g) => g['primary-type'] === 'Album' && !(g['secondary-types'] || []).length);
+  return (studio.length ? studio : all).sort((a, b) => a['first-release-date'].localeCompare(b['first-release-date']));
+}
+
+// Which artist-to-artist relationships we show, and under which heading. Others (tributes, romances...) are left out.
+const REL_GROUP = {
+  'collaboration': 'related', 'subgroup': 'related', 'artist rename': 'related', 'is person': 'related', 'founder': 'related',
+  'supporting musician': 'played', 'instrumental supporting musician': 'played', 'vocal supporting musician': 'played', 'conductor position': 'played',
+  'teacher': 'family', 'married': 'family', 'sibling': 'family', 'parent': 'family',
+};
+
+async function loadArtistFocus(id) {
+  const [a, albums] = await Promise.all([mb('artist/' + id, { inc: 'artist-rels+url-rels+genres' }), artistAlbums(id)]);
+  const isGroup = a.type === 'Group' || a.type === 'Orchestra' || a.type === 'Choir';
+  const g = { members: [], memberOf: [], related: [], played: [], family: [] };
+  for (const r of a.relations || []) {
+    if (r['target-type'] !== 'artist' || !r.artist) continue;
+    const when = r.begin ? ' ' + r.begin.slice(0, 4) + (r.ended ? '–' + (r.end ? r.end.slice(0, 4) : '') : '–') : '';
+    const attrs = (r.attributes || []).filter((x) => x !== 'original').slice(0, 2).join(', ');
+    if (r.type === 'member of band') {
+      // Members often have a long list of instruments; the years say more.
+      const role = (r.attributes || []).includes('original') ? 'founding member' : 'member';
+      (r.direction === 'backward' ? g.members : g.memberOf).push(artistNode(r.artist, role + when));
+    } else if (REL_GROUP[r.type]) {
+      const what = r.type.replace(/ position$/, '').replace(/^(instrumental|vocal) /, '');
+      g[REL_GROUP[r.type]].push(artistNode(r.artist, attrs || what));
+    }
+  }
+  const uniq = (list) => dedupe(list.map((n) => ({ ...n, id: n.href })));
+  const genres = (a.genres || []).sort((x, y) => (y.count || 0) - (x.count || 0)).slice(0, 2).map((x) => x.name);
+  const spotifyId = spotifyIdFrom(a.relations, 'artist');
+  const f = {
+    type: 'artist', id, title: a.name, music: true, spotifyId, artistName: a.name,
+    sub: [a.type, a.area && a.area.name, yearsOf(a['life-span']), ...genres].filter(Boolean).join(' · '),
+    overview: [a.disambiguation, albums.length ? albums.length + ' albums' : ''].filter(Boolean).join(' · '),
+    groups: [
+      { key: 'members', label: 'Members', initial: 6, items: uniq(g.members) },
+      { key: 'memberof', label: isGroup ? 'Part of' : 'Member of', initial: 5, items: uniq(g.memberOf) },
+      { key: 'albums', label: 'Albums', initial: 8, items: albums.map((rg) => albumNode(rg)) },
+      { key: 'related', label: 'Related acts', initial: 4, items: uniq(g.related) },
+      { key: 'played', label: 'Played with', initial: 5, items: uniq(g.played) },
+      { key: 'family', label: 'Family & teachers', initial: 3, items: uniq(g.family) },
+    ],
+  };
+  // The photo comes from Spotify (MusicBrainz has none). Drawn without it if Spotify is not connected.
+  if (spotifyId && (await spotifyStatus()).connected) {
+    try { const j = await (await fetch('/spotify/artist?id=' + spotifyId)).json(); if (j.image) f.img = j.image; } catch (e) { /* no photo */ }
+  }
+  return f;
+}
+
+// An album = a MusicBrainz "release group". Its credits live on one particular release (pressing) of it:
+// we use the earliest official one.
+async function loadAlbumFocus(id) {
+  const [rg, rl] = await Promise.all([
+    mb('release-group/' + id, { inc: 'artist-credits+genres+url-rels' }),
+    mb('release', { 'release-group': id, status: 'official', limit: 100 }),
+  ]);
+  const releases = (rl.releases || []).slice().sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+  const pick = releases[0];
+  const r = pick ? await mb('release/' + pick.id, { inc: 'recordings+artist-credits+url-rels+artist-rels+recording-level-rels+work-rels+work-level-rels' }) : null;
+  const mainIds = new Set((rg['artist-credit'] || []).map((c) => c.artist.id));
+  const tracks = r ? (r.media || []).flatMap((m) => m.tracks || []) : [];
+  const featured = new Map(), producers = new Map(), musicians = new Map(), writers = new Map();
+  const add = (map, artist, what) => { const e = map.get(artist.id) || { artist, what: new Set(), n: 0 }; if (what) e.what.add(what); e.n++; map.set(artist.id, e); };
+  for (const t of tracks) {
+    for (const c of t['artist-credit'] || []) if (!mainIds.has(c.artist.id)) add(featured, c.artist, '');
+    const rec = t.recording || {};
+    for (const rel of rec.relations || []) {
+      if (rel.artist && rel.type === 'producer') add(producers, rel.artist, 'producer');
+      else if (rel.artist && (rel.type === 'instrument' || rel.type === 'vocal') && !mainIds.has(rel.artist.id)) add(musicians, rel.artist, (rel.attributes || [])[0] || rel.type);
+      else if (rel.work) for (const wr of rel.work.relations || []) if (wr.artist && ['composer', 'lyricist', 'writer'].includes(wr.type)) add(writers, wr.artist, wr.type);
+    }
+  }
+  for (const rel of (r && r.relations) || []) {
+    if (rel.artist && rel.type === 'producer') add(producers, rel.artist, 'producer');
+    else if (rel.artist && (rel.type === 'instrument' || rel.type === 'vocal') && !mainIds.has(rel.artist.id)) add(musicians, rel.artist, (rel.attributes || [])[0] || rel.type);
+  }
+  const nodes = (map, sub) => [...map.values()].sort((a, b) => b.n - a.n).map((e) => artistNode(e.artist, sub(e)));
+  const tracksSub = (e) => e.n + (e.n === 1 ? ' track' : ' tracks');
+  const main = (rg['artist-credit'] || [])[0];
+  const more = main ? (await artistAlbums(main.artist.id)).filter((x) => x.id !== id) : [];
+  const yr = (rg['first-release-date'] || '').slice(0, 4);
+  const genres = (rg.genres || []).sort((x, y) => (y.count || 0) - (x.count || 0)).slice(0, 2).map((x) => x.name);
+  return {
+    type: 'album', id, title: rg.title, music: true, img: CAA + id + '/front-500', year: +yr || 0,
+    artistName: creditName(rg['artist-credit']),
+    spotifyId: spotifyIdFrom(r && r.relations, 'album') || spotifyIdFrom(rg.relations, 'album'),
+    sub: [creditName(rg['artist-credit']), yr, tracks.length ? tracks.length + ' tracks' : '', ...genres].filter(Boolean).join(' · '),
+    overview: [rg.disambiguation, 'Credits from the ' + (pick && pick.date ? pick.date.slice(0, 4) + ' ' : '') + 'release' + (pick && pick.country ? ' (' + pick.country + ')' : '') + ' on MusicBrainz.'].filter(Boolean).join(' · '),
+    groups: [
+      { key: 'artist', label: 'Artist', items: (rg['artist-credit'] || []).map((c) => artistNode(c.artist, 'Artist')) },
+      { key: 'featured', label: 'Featuring', initial: 5, items: nodes(featured, tracksSub) },
+      { key: 'producers', label: 'Produced by', initial: 4, items: nodes(producers, () => 'Producer') },
+      { key: 'writers', label: 'Written by', initial: 4, items: nodes(writers, (e) => [...e.what].join(', ')) },
+      { key: 'musicians', label: 'Musicians', initial: 5, items: nodes(musicians, (e) => [...e.what].slice(0, 2).join(', ')) },
+      { key: 'more', label: main ? 'More by ' + main.name : 'More', initial: 6, items: more.map((x) => albumNode(x)) },
+    ],
+  };
+}
+
+async function loadMusicFocus(type, id) {
+  if (!MB_UUID.test(id)) throw new Error('Not a valid MusicBrainz id');
+  return type === 'artist' ? loadArtistFocus(id) : loadAlbumFocus(id);
+}
+
+// ---------- playing ----------
+async function playOnSpotify() {
+  const f = GRAPH.current;
+  if (!f || !f.music) return;
+  const st = await spotifyStatus(true);
+  if (!st.configured) return toast('Add spotifyClientId to config.json first (see the README).', 6000);
+  if (!st.connected) return spotifyLogin();
+  toast('Starting ' + (f.type === 'album' ? '“' + f.title + '”' : f.title) + ' on Spotify…', 20000);
+  try {
+    const r = await fetch('/spotify/play', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: f.type, spotifyId: f.spotifyId, title: f.title, artist: f.artistName, year: f.year }),
+    });
+    const j = await r.json();
+    if (j.login) { MUSIC.spotify = null; return spotifyLogin(); }
+    if (!r.ok) return toast(j.error || 'Spotify did not start playing.', 7000);
+    const m = j.match;
+    toast(m.sure ? `Playing on ${j.device}.` : `⚠ Not an exact match: playing “${m.name}”${m.artist ? ' by ' + m.artist : ''}${m.year ? ' (' + m.year + ')' : ''} on ${j.device}.`, m.sure ? 4000 : 9000);
+  } catch (e) { toast('Failed: ' + e.message, 6000); }
+}
+
+function musicGraphButtons(f) {
+  const mbUrl = 'https://musicbrainz.org/' + (f.type === 'album' ? 'release-group' : 'artist') + '/' + f.id;
+  return `<button class="play spotify" onclick="playOnSpotify()">▶ Play on Spotify</button><a class="srcl" href="${mbUrl}" target="_blank" rel="noopener">MusicBrainz ↗</a>`;
+}
+
+// ---------- the Music tab ----------
+const musicHead = (sub) => `<div class="homehead"><div><h2>Music</h2>${homeTabsHtml('music')}<p class="homesub">${sub}</p></div><div id="spst"></div></div>
+  <div class="msearch"><input id="mq" placeholder="Search for an artist or band…" autocomplete="off" onkeydown="if(event.key==='Enter'&&this.value.trim())location.hash='#/music/search/'+encodeURIComponent(this.value.trim())"></div>`;
+const musicCredit = '<p class="dcredit">Music data from <a class="srcl" href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a> (CC0), cover art from the Cover Art Archive. Playback through Spotify.</p>';
+
+async function paintSpotifyStatus() {
+  const el = document.getElementById('spst');
+  if (!el) return;
+  const st = await spotifyStatus(true);
+  el.innerHTML = !st.configured ? '<span class="tvnone">Spotify not set up (add spotifyClientId to config.json)</span>'
+    : st.connected ? '<span class="tvnone">● Spotify connected</span>'
+    : '<button class="shuffle" onclick="spotifyLogin()">Connect Spotify</button>';
+}
+
+const STARTERS = ['Radiohead', 'Miles Davis', 'Fleetwood Mac', 'Kendrick Lamar', 'Joni Mitchell', 'Daft Punk', 'The Beatles', 'Talking Heads'];
+
+async function showMusic(sub, arg) {
+  if (sub === 'search' && arg) return showMusicSearch(arg);
+  pushTrail('music', 'Music');
+  view.innerHTML = musicHead('Find an artist, then click through band members, collaborators, producers and albums. Press Play on Spotify to listen.') +
+    `<h3>Try one of these</h3><div class="row">${STARTERS.map((n) => chip('#/music/search/' + encodeURIComponent(n), n)).join('')}</div>` + musicCredit;
+  paintSpotifyStatus();
+  const q = document.getElementById('mq'); if (q) q.focus();
+}
+
+async function showMusicSearch(q) {
+  pushTrail('msearch' + q, 'Music: ' + q);
+  view.innerHTML = musicHead('Artists matching “' + esc(q) + '”.') + '<p class="msg">Searching MusicBrainz…</p>';
+  paintSpotifyStatus();
+  const input = document.getElementById('mq'); if (input) input.value = q;
+  const d = await mb('artist', { query: q, limit: 24 });
+  const list = (d.artists || []).filter((a) => (a.score || 0) >= 60);
+  const cards = list.map((a) => {
+    const sub = [a.type, a.country || (a.area && a.area.name), yearsOf(a['life-span']), a.disambiguation].filter(Boolean).join(' · ');
+    return `<div class="card" onclick="location.hash='#/g/artist/${a.id}'"><div class="noimg mart">${esc(a.name)}</div><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>`;
+  }).join('');
+  view.querySelector('.msg').outerHTML = list.length ? `<div class="grid">${cards}</div>${musicCredit}` : '<p class="msg">No artists found.</p>';
+}

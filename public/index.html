@@ -98,6 +98,10 @@
   .dl dt { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.05em; padding-top:2px; }
   .dl dd { margin:0; }
   .dcredit { color:var(--dim); font-size:12px; margin-top:16px; }
+  .msearch { margin:0 0 18px; } .msearch input { width:100%; max-width:520px; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:15px; }
+  .noimg.mart { aspect-ratio:1; font-size:15px; color:#4dd8c0; padding:10px; }
+  button.play.spotify { background:#1ed760; color:#06210f; }
+  .gbar a.srcl { white-space:nowrap; margin:0; }
 </style>
 </head>
 <body>
@@ -115,6 +119,7 @@
 <script src="details.js"></script>
 <script src="tv.js"></script>
 <script src="lists.js"></script>
+<script src="music.js"></script>
 <script src="home.js"></script>
 <script>
 const IMG = 'https://image.tmdb.org/t/p/';
@@ -134,7 +139,7 @@ const year = (d) => (d || '').slice(0, 4);
 
 function card(href, img, title, sub) {
   return `<div class="card" onclick="location.hash='${href}'">
-    ${img ? `<img loading="lazy" src="${IMG}w342${img}" alt="">` : `<div class="noimg">${esc(title)}</div>`}
+    ${img ? `<img loading="lazy" src="${imgUrl(img)}" alt="">` : `<div class="noimg">${esc(title)}</div>`}
     <div class="t">${esc(title)}</div><div class="s">${esc(sub || '')}</div></div>`;
 }
 const chip = (href, text, cls = '') => `<span class="chip ${cls}" onclick="location.hash='${href}'">${esc(text)}</span>`;
@@ -223,6 +228,7 @@ async function showSearch(q) {
     ? card('#/g/movie/' + r.id, r.poster_path, r.title, 'Movie · ' + year(r.release_date))
     : r.media_type === 'tv' ? card('#/g/tv/' + r.id, r.poster_path, r.name, 'TV · ' + year(r.first_air_date))
     : card('#/g/person/' + r.id, r.profile_path, r.name, r.known_for_department)).join('')}</div>` : '<p class="msg">No results.</p>';
+  view.insertAdjacentHTML('beforeend', `<p class="msg">Looking for music? <a class="srcl" href="#/music/search/${encodeURIComponent(q)}">Search artists named “${esc(q)}”</a></p>`);
 }
 
 // ---------- Kodi ----------
@@ -247,7 +253,7 @@ async function route() {
   if (!(parts[0] === 'g' && GRAPH.leaving)) view.innerHTML = '<p class="msg">Loading…</p>';
   // toggle between the graph view and the list view of the same item
   const alt = $('#alt');
-  if (parts[0] === 'g' && parts[1]) { alt.textContent = '☰ List view'; alt.href = '#/' + parts.slice(1).join('/'); alt.style.display = ''; }
+  if (parts[0] === 'g' && parts[1] && parts[1] !== 'artist' && parts[1] !== 'album') {   // music has no list view yet alt.textContent = '☰ List view'; alt.href = '#/' + parts.slice(1).join('/'); alt.style.display = ''; }
   else if (['movie', 'person', 'company', 'year', 'genre', 'tv', 'network', 'tvyear', 'tvgenre'].includes(parts[0])) { alt.textContent = '◇ Graph view'; alt.href = '#/g/' + parts.join('/'); alt.style.display = ''; }
   else alt.style.display = 'none';
   try {
@@ -258,6 +264,7 @@ async function route() {
     else if (parts[0] === 'year') await showYear(parts[1]);
     else if (parts[0] === 'genre') await showGenre(parts[1], decodeURIComponent(parts[2] || 'Genre'));
     else if (parts[0] === 'lists') await showLists(parts[1], parts[2]);
+    else if (parts[0] === 'music') await showMusic(parts[1], decodeURIComponent(parts[2] || ''));
     else if (parts[0] === 'tv') await showTv(parts[1]);
     else if (parts[0] === 'network') await showNetwork(parts[1]);
     else if (parts[0] === 'tvyear') await showTvYear(parts[1]);

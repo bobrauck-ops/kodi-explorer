@@ -88,10 +88,10 @@ async function showHome() {
   paintHomeGrid();
 }
 
-// The tab bar is shared by the home page and the Lists & Awards pages. `active` is 'movie', 'tv' or 'lists'.
+// The tab bar is shared by the home page, the Lists & Awards pages and the Music pages. `active` is 'movie', 'tv', 'lists' or 'music'.
 function homeTabsHtml(active) {
   const t = (id, label, act) => `<button role="tab" id="tab-${id}" class="${active === id ? 'on' : ''}" aria-selected="${active === id}" onclick="${act}">${label}</button>`;
-  return `<div class="hometabs" role="tablist">${t('movie', 'Movies', "setHomeKind('movie')")}${t('tv', 'TV shows', "setHomeKind('tv')")}${t('lists', 'Lists &amp; Awards', "location.hash='#/lists'")}</div>`;
+  return `<div class="hometabs" role="tablist">${t('movie', 'Movies', "setHomeKind('movie')")}${t('tv', 'TV shows', "setHomeKind('tv')")}${t('lists', 'Lists &amp; Awards', "location.hash='#/lists'")}${t('music', 'Music', "location.hash='#/music'")}</div>`;
 }
 
 function setHomeKind(kind) {

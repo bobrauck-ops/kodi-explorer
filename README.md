@@ -41,6 +41,15 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
   `Best_Supporting_Actor` > `supportingactor.txt`, `Best_Supporting_Actress` > `supportingactress.txt`). Check the change
   with `git diff` before building. Best Picture and Best Director are still edited by hand.
 - **Play on Kodi** appears on movie pages.
+- **Music** (fourth home tab, prototype): search for an artist or band, then click through their **members**, the bands
+  they were **part of**, **related acts**, musicians they **played with**, **family & teachers** and their **albums**. An
+  album shows who it **features**, who **produced** and **wrote** it, the **musicians** on it and **more by** the same
+  artist. **Play on Spotify** plays the artist or album in the Spotify app (it opens Spotify on this Mac if no Spotify
+  player is running). If Spotify's copy is not an exact match (a different edition, say) a ⚠ message says what is playing.
+  Music data comes from [MusicBrainz](https://musicbrainz.org), a volunteer-edited open database: it is thorough for
+  bands, jazz and older artists and thinner for recent pop stars, whose album pages are usually richer than their artist
+  page. MusicBrainz allows one request per second and is sometimes busy, so a page you have not opened before can take a
+  few seconds; everything is cached in `cache/musicbrainz/` and opens instantly after that.
 - **Details & trailer** (next to Play, in both views) opens a panel with the trailer and the
   movie's tagline, overview, release date, runtime, US rating, score, language, countries,
   budget and box office. Nothing is requested from YouTube until you press the trailer's play
@@ -63,6 +72,7 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
 - Node.js 18 or newer (no npm packages needed)
 - A free TMDB API key (themoviedb.org > Settings > API, "Developer" / non-commercial)
 - Kodi 21 with the web server enabled, plus the **TMDb Helper** and **Seren** add-ons
+- For **Play on Spotify** (Music tab): Spotify Premium and a free Spotify developer app (see step 5)
 
 ## 1. Configure
 
@@ -81,6 +91,8 @@ Edit `config.json`:
 | `kodiAppPath` | Optional, macOS. Which Kodi app to start if it is not running, e.g. `/Applications/Kodi.app`. If you leave it out, the one Kodi app in `/Applications` is used. Set it if you have several |
 | `kodiStartTimeoutSec` | Optional. How long to wait for Kodi to start answering before giving up. Default 90 |
 | `kodiSettleSec` | Optional. Extra seconds to wait after a freshly started Kodi answers, so its add-ons finish loading. Default 6. If Play does nothing the first time after Kodi was started for you, raise it (try 10) |
+| `spotifyClientId` | Optional. The Client ID of your Spotify developer app, for **Play on Spotify** (see step 5) |
+| `musicbrainzUserAgent` | Optional. How the app introduces itself to MusicBrainz, which asks for a name and a contact address. Defaults to this project's GitHub page |
 
 `config.json` is git-ignored. Never commit it: it holds your key and password.
 
@@ -164,6 +176,19 @@ opens the page. (The first time, macOS may require right-click > Open.)
 The server listens on this computer only (`127.0.0.1`), so other devices on your Wi-Fi cannot reach
 it. Only set `listenHost` in `config.json` if you deliberately want access from another device,
 and remember anyone on that network could then use your TMDB key and control Kodi.
+
+## 5. Spotify (optional, for the Music tab's Play button)
+
+Browsing music needs no account. To play it you need Spotify Premium and a Spotify developer app (free, 5 minutes):
+
+1. Sign in at [developer.spotify.com](https://developer.spotify.com), open the **Dashboard** and click **Create app**.
+2. Any name and description. Leave Website empty. **Redirect URI:** `http://127.0.0.1:3000/spotify/callback` exactly
+   (Spotify does not accept `localhost`; use your `listenPort` if you changed it). Tick **Web API**. Save.
+3. Copy the app's **Client ID** into `config.json` as `"spotifyClientId"`. The Client Secret is not needed.
+4. Restart Kodi Explorer, open the **Music** tab and click **Connect Spotify**, then approve the app on Spotify's page.
+
+The sign-in is remembered in `spotify-token.json` in this folder (it is not uploaded to git). Delete that file to sign
+out. Spotify only allows a developer app to be used by up to 5 people, which is fine for a personal tool.
 
 ## Troubleshooting
 

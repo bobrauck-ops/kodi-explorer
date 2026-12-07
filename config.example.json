@@ -7,5 +7,6 @@
     "password": "YOUR_KODI_WEB_PASSWORD"
   },
   "listenPort": 3000,
-  "bringKodiToFront": true
+  "bringKodiToFront": true,
+  "spotifyClientId": "PASTE_YOUR_SPOTIFY_CLIENT_ID_HERE"
 }

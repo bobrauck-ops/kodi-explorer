@@ -4,9 +4,13 @@
 // Relies on globals defined in index.html: tmdb, IMG, view, esc, year, pushTrail, playOnKodi.
 
 const GRAPH = { cache: {}, expanded: {}, current: null };
-const COLORS = { movie: '#f5b83d', tv: '#ff7eb6', person: '#6cb6ff', company: '#b78bff', network: '#b78bff', year: '#ff8f6b', tvyear: '#ff8f6b', genre: '#5fd1a5', tvgenre: '#5fd1a5', more: '#8b92a6' };
+const COLORS = { movie: '#f5b83d', tv: '#ff7eb6', person: '#6cb6ff', company: '#b78bff', network: '#b78bff', year: '#ff8f6b', tvyear: '#ff8f6b', genre: '#5fd1a5', tvgenre: '#5fd1a5', artist: '#4dd8c0', album: '#1ed760', more: '#8b92a6' };
 // Movies and TV shows are both drawn as posters; everything else about them differs only in colour.
-const isPoster = (k) => k === 'movie' || k === 'tv';
+const isPoster = (k) => k === 'movie' || k === 'tv' || k === 'album';
+// Albums are square covers; artists are round like people.
+const isRound = (k) => k === 'person' || k === 'artist';
+// TMDB images are paths ("/abc.jpg"); music images are full URLs.
+const imgUrl = (p) => (/^https?:/.test(p) ? p : IMG + 'w342' + p);
 
 const dedupe = (arr) => [...new Map(arr.map((x) => [x.id, x])).values()];
 const short = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s || '');
@@ -137,6 +141,8 @@ async function loadFocus(type, id, name) {
       overview: 'Highest-rated ' + (name || '') + ' TV shows (minimum 500 votes).',
       groups: [{ key: 'shows', label: 'Top ' + (name || 'shows'), initial: 8, items: shows.slice(0, 14).map((r) => tvNode(r)) }],
     };
+  } else if (type === 'artist' || type === 'album') {
+    f = await loadMusicFocus(type, id);            // music.js
   } else {
     throw new Error('Unknown node type');
   }
@@ -147,8 +153,9 @@ async function loadFocus(type, id, name) {
 // ---------- drawing ----------
 // Sizes are in SVG units; the whole graph is then scaled by the zoom setting (see graphZoom).
 function nodeSize(n, scale = 1) {
+  if (n.kind === 'album') return { w: 96 * scale, h: 96 * scale };
   if (isPoster(n.kind)) return { w: 74 * scale, h: 111 * scale };
-  if (n.kind === 'person') return { w: 84 * scale, h: 84 * scale };
+  if (isRound(n.kind)) return { w: 84 * scale, h: 84 * scale };
   return { w: Math.min(236, Math.max(92, n.label.length * 9.2 + 34)), h: 38 };
 }
 const capWidth = (n) => Math.max(Math.min((n.label || '').length, 20) * 8.8, Math.min((n.sub || '').length, 24) * 7.4);
@@ -162,14 +169,15 @@ function drawNode(n, x, y, scale = 1, noCaption = false, side = 'below') {
   if (isPoster(n.kind)) {
     shape = `<clipPath id="${id}"><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="8"/></clipPath>
       <rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="8" fill="#1b1e27"/>
-      ${n.img ? `<image href="${IMG}w342${n.img}" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
+      ${n.img && n.kind === 'album' ? `<text x="${x}" y="${y + 4}" text-anchor="middle" fill="#8b92a6" font-size="13">${esc(short(n.label, 12))}</text>` : ''}
+      ${n.img ? `<image href="${imgUrl(n.img)}" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
         : `<text x="${x}" y="${y}" text-anchor="middle" fill="#8b92a6" font-size="13">${esc(short(n.label, 10))}</text>`}
       <rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="8" fill="none" stroke="${col}" stroke-width="2.5"/>`;
-  } else if (n.kind === 'person') {
+  } else if (isRound(n.kind)) {
     const r = w / 2;
     shape = `<clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath>
       <circle cx="${x}" cy="${y}" r="${r}" fill="#1b1e27"/>
-      ${n.img ? `<image href="${IMG}w342${n.img}" x="${x - r}" y="${y - r}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
+      ${n.img ? `<image href="${imgUrl(n.img)}" x="${x - r}" y="${y - r}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
         : `<text x="${x}" y="${y + 10}" text-anchor="middle" fill="#8b92a6" font-size="30">${esc((n.label || '?')[0])}</text>`}
       <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
   } else {
@@ -177,7 +185,7 @@ function drawNode(n, x, y, scale = 1, noCaption = false, side = 'below') {
       <text x="${x}" y="${y + 5.5}" text-anchor="middle" fill="${n.kind === 'more' ? '#c9cede' : col}" font-size="16">${esc(short(n.label, 22))}</text>`;
   }
   let caption = '';
-  if (!noCaption && (isPoster(n.kind) || n.kind === 'person')) {
+  if (!noCaption && (isPoster(n.kind) || isRound(n.kind))) {
     let tx = x, ty = y + h / 2 + 20, anchor = 'middle', sy = y + h / 2 + 38;
     if (side === 'right') { tx = x + w / 2 + 10; anchor = 'start'; ty = y - 2; sy = y + 18; }
     if (side === 'left') { tx = x - w / 2 - 10; anchor = 'end'; ty = y - 2; sy = y + 18; }
@@ -193,11 +201,14 @@ function drawNode(n, x, y, scale = 1, noCaption = false, side = 'below') {
 function drawCenter(f, cx, cy) {
   const col = COLORS[f.type] || '#888';
   let shape, halfW, bottom;
-  if (isPoster(f.type)) {
+  if (f.type === 'album') {
+    shape = drawNode({ kind: 'album', label: f.title, img: f.img }, cx, cy, 1.75, true);
+    halfW = 84; bottom = cy + 84;
+  } else if (isPoster(f.type)) {
     shape = drawNode({ kind: f.type, label: f.title, img: f.img }, cx, cy, 130 / 74, true);
     halfW = 65; bottom = cy + 97.5;
-  } else if (f.type === 'person') {
-    shape = drawNode({ kind: 'person', label: f.title, img: f.img }, cx, cy, 1.9, true);
+  } else if (isRound(f.type)) {
+    shape = drawNode({ kind: f.type, label: f.title, img: f.img }, cx, cy, 1.9, true);
     halfW = 80; bottom = cy + 80;
   } else {
     shape = `<circle cx="${cx}" cy="${cy}" r="72" fill="#262b39" stroke="${col}" stroke-width="3.5"/>
@@ -209,7 +220,7 @@ function drawCenter(f, cx, cy) {
     <text x="${cx}" y="${bottom + 28}" text-anchor="middle" fill="#fff" font-size="22" font-weight="700" stroke="#12141a" stroke-width="5" paint-order="stroke">${esc(title)}</text>
     <text x="${cx}" y="${bottom + 50}" text-anchor="middle" fill="#9aa1b5" font-size="15" stroke="#12141a" stroke-width="4" paint-order="stroke">${esc(sub)}</text></g></g>`;
   const halfLabel = Math.max(halfW, title.length * 6.2, sub.length * 4.2);
-  return { svg, box: [cx - halfLabel, cy - (isPoster(f.type) ? 97.5 : f.type === 'person' ? 80 : 72), cx + halfLabel, bottom + 58] };
+  return { svg, box: [cx - halfLabel, cy - (bottom - cy), cx + halfLabel, bottom + 58] };
 }
 
 // Points evenly spaced by ARC LENGTH around an ellipse (equal angles would bunch nodes up at the sides).
@@ -245,7 +256,7 @@ function graphSvg(f) {
     return { ...g, list };
   });
   // Each node takes up room on the ring: wide pills need more than a poster or portrait.
-  const weight = (n) => (isPoster(n.kind) || n.kind === 'person' ? 1.3 : Math.max(1, nodeSize(n).w / 115));
+  const weight = (n) => (isPoster(n.kind) || isRound(n.kind) ? 1.3 : Math.max(1, nodeSize(n).w / 115));
   const GAP = 0.9;
   const total = groups.reduce((s, g) => s + g.list.reduce((t, n) => t + weight(n), 0) + GAP, 0) || 1;
   // Grow the ring when there are many nodes so labels don't collide.
@@ -266,7 +277,7 @@ function graphSvg(f) {
       const side = dx > 0.5 * rx ? 'right' : dx < -0.5 * rx ? 'left' : 'below';
       nodes.push([n, x, y, side]);
       const sz = nodeSize(n);
-      const hasCap = (isPoster(n.kind) || n.kind === 'person');
+      const hasCap = (isPoster(n.kind) || isRound(n.kind));
       const cw = hasCap ? capWidth(n) : 0;
       let x0 = x - sz.w / 2, x1 = x + sz.w / 2, y0 = y - sz.h / 2, y1 = y + sz.h / 2;
       if (hasCap) {
@@ -349,7 +360,7 @@ function toggleMotion() {
 const EASE = 'cubic-bezier(.4, 0, .2, 1)';
 // Timings in milliseconds. "slow" scales every duration and delay at once: 1 = base speed, 1.25 = 25% slower.
 const MOTION = { slow: 1.25, leave: 260, enter: 330, travel: 420, stagger: 12, staggerMax: 200, dim: 0.15 };
-const CENTER_SCALE = { movie: 130 / 74, person: 1.9, other: 1.5 };
+const CENTER_SCALE = { movie: 130 / 74, person: 1.9, album: 1.75, other: 1.5 };
 
 // Identity of a node across graphs: "person/6384", "movie/603", "genre/28" (the genre's name is ignored).
 function nodeKey(href) {
@@ -379,8 +390,9 @@ function leaveGraph(nodeEl) {
     const pt = svg.createSVGPoint(); pt.x = 0; pt.y = 0;
     const c = pt.matrixTransform(ctm);                       // where the centre node sits on screen
     const r = shape.getBoundingClientRect();
-    const dk = nodeEl.dataset.kind === 'tv' ? 'movie' : nodeEl.dataset.kind;   // a TV poster travels like a movie poster
-    const kind = dk === 'movie' || dk === 'person' ? dk : 'other';
+    // A TV poster travels like a movie poster, an artist like a person.
+    const dk = nodeEl.dataset.kind === 'tv' ? 'movie' : nodeEl.dataset.kind === 'artist' ? 'person' : nodeEl.dataset.kind;
+    const kind = dk === 'movie' || dk === 'person' || dk === 'album' ? dk : 'other';
     const s = CENTER_SCALE[kind];
     const dx = (c.x - (r.left + r.width / 2)) / ctm.a, dy = (c.y - (r.top + r.height / 2)) / ctm.a;
     const anims = [];
@@ -463,7 +475,8 @@ function renderGraphPage(opts) {
   const play = f.type === 'tv'
     ? tvPlayHtml('g', f.tmdbId, f.title, f.seasons) + `<button class="alt" onclick="openDetails(${f.tmdbId}, 'tv')">ℹ Details &amp; trailer</button>`
     : f.type === 'movie'
-    ? `<button class="play" onclick="playOnKodi(${f.tmdbId}, ${JSON.stringify(f.title).replace(/"/g, '&quot;')})">▶ Play on Kodi</button><button class="alt" onclick="openDetails(${f.tmdbId})">ℹ Details &amp; trailer</button>` : '';
+    ? `<button class="play" onclick="playOnKodi(${f.tmdbId}, ${JSON.stringify(f.title).replace(/"/g, '&quot;')})">▶ Play on Kodi</button><button class="alt" onclick="openDetails(${f.tmdbId})">ℹ Details &amp; trailer</button>`
+    : f.music ? musicGraphButtons(f) : '';
   view.innerHTML = `<div class="gbar">${play}<div class="overview">${esc(short(f.overview || '', 240))}</div>
       <div class="zoom"><button onclick="graphZoom(-1)" title="Smaller (−)">A−</button><span>${GRAPH.zoom === 'fit' ? 'Fit' : Math.round(z * 100) + '%'}</span><button onclick="graphZoom(1)" title="Larger (+)">A+</button>${GRAPH.zoom === 'fit' ? '' : '<button onclick="setZoom(\'fit\')" title="Fit to window">Fit</button>'}<button onclick="toggleMotion()" title="Animate moving between nodes">Motion: ${GRAPH.motion ? 'on' : 'off'}</button></div></div>
     <div class="gwrap" id="gwrap" style="--z:${z}">${svg}</div>
@@ -481,7 +494,8 @@ async function showGraph(type, id, name) {
   const leaving = GRAPH.leaving && Date.now() - GRAPH.leavingAt < 5000 ? GRAPH.leaving : null;
   const handoff = leaving ? GRAPH.handoff : null;
   GRAPH.leaving = null; GRAPH.handoff = null;
-  const ok = type === 'year' || type === 'tvyear' ? /^\d{4}$/.test(id) : /^\d+$/.test(id);
+  const ok = type === 'year' || type === 'tvyear' ? /^\d{4}$/.test(id)
+    : type === 'artist' || type === 'album' ? /^[0-9a-f-]{36}$/.test(id) : /^\d+$/.test(id);
   if (!ok) { view.innerHTML = '<p class="msg">Not a valid item.</p>'; return; }
   let f;
   try { [f] = await Promise.all([loadFocus(type, id, name), leaving]); }
