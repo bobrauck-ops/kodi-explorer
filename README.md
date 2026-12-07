@@ -62,6 +62,9 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
   bands, jazz and older artists and thinner for recent pop stars, whose album pages are usually richer than their artist
   page. MusicBrainz allows one request per second and is sometimes busy, so a page you have not opened before can take a
   few seconds; everything is cached in `cache/musicbrainz/` and opens instantly after that.
+  Band membership is topped up from [Wikidata](https://www.wikidata.org) (free to use, no key): people MusicBrainz does
+  not link to a band, such as the Beastie Boys' DJ Hurricane, are added with their years. Its answers are kept for 30
+  days in `cache/wikidata/`; if Wikidata cannot be reached, pages show MusicBrainz alone.
 - **Details & trailer** (next to Play, in both views) opens a panel with the trailer and the
   movie's tagline, overview, release date, runtime, US rating, score, language, countries,
   budget and box office. Nothing is requested from YouTube until you press the trailer's play

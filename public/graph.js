@@ -10,7 +10,8 @@ const isPoster = (k) => k === 'movie' || k === 'tv' || k === 'album';
 // Albums are square covers; artists are round like people.
 const isRound = (k) => k === 'person' || k === 'artist';
 // TMDB images are paths ("/abc.jpg"); music images are full URLs.
-const imgUrl = (p) => (/^https?:/.test(p) ? p : IMG + 'w342' + p);
+// Full web addresses and our own cached covers (/cover/...) are used as they are; anything else is a TMDB poster path.
+const imgUrl = (p) => (/^(https?:|\/cover\/)/.test(p) ? p : IMG + 'w342' + p);
 
 const dedupe = (arr) => [...new Map(arr.map((x) => [x.id, x])).values()];
 const short = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s || '');

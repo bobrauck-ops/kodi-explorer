@@ -81,6 +81,87 @@ module.exports = function music(cfg, root, port) {
     }
   }
 
+  // ---------------- Wikidata: band members MusicBrainz is missing ----------------
+  // Wikidata (CC0, no key needed) records band membership ("has part" / "member of") and links each person to their
+  // MusicBrainz ID, so its people can be added to an artist's page as ordinary MusicBrainz artists.
+  // A few quick look-ups per artist, kept 30 days. If Wikidata is unreachable the answer is simply empty.
+  const WD_CACHE = path.join(root, 'cache', 'wikidata');
+  const WD_API = 'https://www.wikidata.org/w/api.php?format=json&';
+  async function wdGet(params) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(WD_API + new URLSearchParams(params), { headers: { 'User-Agent': MB_UA }, signal: ctl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+  // Items whose statement `prop` equals `value`, e.g. everyone "member of" (P463) a band.
+  const wdHaving = async (prop, value) =>
+    ((await wdGet({ action: 'query', list: 'search', srsearch: `haswbstatement:${prop}=${value}`, srlimit: 100 })).query.search || []).map((x) => x.title);
+  async function wdEntities(ids) {
+    const out = {};
+    for (let i = 0; i < ids.length; i += 50) {
+      const j = await wdGet({ action: 'wbgetentities', ids: ids.slice(i, i + 50).join('|'), props: 'claims|labels', languages: 'en|mul' });
+      Object.assign(out, j.entities || {});
+    }
+    return out;
+  }
+  const wdName = (e) => ((e.labels || {}).en || (e.labels || {}).mul || {}).value || '';
+  const wdTarget = (st) => (((st.mainsnak || {}).datavalue || {}).value || {}).id;
+  const wdYear = (st, prop) => {
+    const v = (((((st.qualifiers || {})[prop] || [])[0] || {}).datavalue) || {}).value;
+    const m = v && v.time && v.time.match(/^\+(\d{4})/);
+    return m ? m[1] : '';
+  };
+  // P527 "has part" (band → member) and P463 "member of" (member → band). Either side may be the only one filled in.
+  async function wikidataMembers(mbid) {
+    const file = path.join(WD_CACHE, mbid + '.json');
+    try { if (Date.now() - fs.statSync(file).mtimeMs < 30 * DAY) return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { /* not cached */ }
+    try {
+      const [q] = await wdHaving('P434', mbid);
+      const out = { members: [], memberOf: [] };
+      if (q) {
+        const self = (await wdEntities([q]))[q] || {};
+        const claims = self.claims || {};
+        const [partOfMe, iContain] = await Promise.all([wdHaving('P463', q), wdHaving('P527', q)]);
+        const ids = new Set([...partOfMe, ...iContain]);
+        for (const p of ['P527', 'P463']) for (const st of claims[p] || []) if (wdTarget(st)) ids.add(wdTarget(st));
+        ids.delete(q);
+        const ents = await wdEntities([...ids]);
+        const by = new Map();
+        const note = (dir, id, st) => {
+          const e = ents[id];
+          if (!e || !e.claims) return;
+          const mbids = (e.claims.P434 || []).map((x) => (x.mainsnak.datavalue || {}).value).filter(Boolean);
+          const name = wdName(e);
+          if (!mbids.length || !name) return;                       // not a musician MusicBrainz knows, or no name
+          const k = dir + id, rec = by.get(k) || { name, mbids, wikidata: id, spells: [] };
+          const spell = [wdYear(st, 'P580'), wdYear(st, 'P582')];
+          if ((spell[0] || spell[1]) && !rec.spells.some((x) => x[0] === spell[0] && x[1] === spell[1])) rec.spells.push(spell);
+          by.set(k, rec);
+          rec.dir = dir;
+        };
+        for (const st of claims.P527 || []) note('members', wdTarget(st), st);
+        for (const st of claims.P463 || []) note('memberOf', wdTarget(st), st);
+        for (const id of ids) {
+          const c = (ents[id] && ents[id].claims) || {};
+          for (const st of c.P463 || []) if (wdTarget(st) === q) note('members', id, st);
+          for (const st of c.P527 || []) if (wdTarget(st) === q) note('memberOf', id, st);
+        }
+        for (const r of by.values()) {
+          r.spells.sort((a, b) => (a[0] || a[1]).localeCompare(b[0] || b[1]));
+          out[r.dir].push({ name: r.name, mbids: r.mbids, wikidata: r.wikidata, spells: r.spells });
+        }
+      }
+      fs.mkdirSync(WD_CACHE, { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(out));
+      return out;
+    } catch (e) {
+      console.log('[wikidata] ' + mbid + ': ' + e.message);
+      return { members: [], memberOf: [], unavailable: true };
+    }
+  }
+
   // ---------------- album covers ----------------
   // The Cover Art Archive answers by redirecting to the Internet Archive, which can take several seconds per image.
   // Each cover is fetched once and then served from disk. A missing cover is remembered for a week (a ".none" file).
@@ -385,6 +466,11 @@ module.exports = function music(cfg, root, port) {
     if (req.method === 'GET' && p.startsWith('/mb/')) { proxyMb(req, res, url); return true; }
     const cm = req.method === 'GET' && p.match(/^\/cover\/([0-9a-f-]{36})\/(250|500)$/);
     if (cm) { cover(req, res, cm); return true; }
+    const wm = req.method === 'GET' && p.match(/^\/wikidata\/members\/([0-9a-f-]{36})$/);
+    if (wm) {
+      wikidataMembers(wm[1]).then((j) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(j)); });
+      return true;
+    }
     if (req.method === 'GET' && p === '/spotify/status') { json(res, 200, { configured: !!CLIENT_ID, connected: !!(token && token.refresh_token) }); return true; }
     if (req.method === 'GET' && p === '/spotify/login') { login(req, res, url); return true; }
     if (req.method === 'GET' && p === '/spotify/callback') { callback(req, res, url); return true; }

@@ -59,8 +59,27 @@ const REL_GROUP = {
   'teacher': 'family', 'married': 'family', 'sibling': 'family', 'parent': 'family',
 };
 
+// Wikidata fills in band members MusicBrainz is missing (the Beastie Boys' DJ Hurricane, for one).
+// Never fails: without Wikidata the page shows MusicBrainz alone.
+async function wikidataMembers(id) {
+  try { const r = await fetch('/wikidata/members/' + id); if (r.ok) return await r.json(); } catch (e) { /* offline */ }
+  return { members: [], memberOf: [] };
+}
+const normName = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+const spellText = ([from, to]) => (from && from === to ? from : (from || '') + '–' + (to || ''));
+// Add people from Wikidata who are not already listed, matched by any of their MusicBrainz IDs or by name.
+function addWikidata(list, extra) {
+  const ids = new Set(list.map((n) => n.href.split('/').pop())), names = new Set(list.map((n) => normName(n.label)));
+  for (const e of extra || []) {
+    if (e.mbids.some((m) => ids.has(m)) || names.has(normName(e.name))) continue;
+    const when = e.spells.length ? ' ' + e.spells.map(spellText).join(', ') : '';
+    list.push({ ...artistNode({ id: e.mbids[0], name: e.name }, 'member' + when), source: 'Wikidata' });
+    ids.add(e.mbids[0]); names.add(normName(e.name));
+  }
+}
+
 async function loadArtistFocus(id) {
-  const [a, albums] = await Promise.all([mb('artist/' + id, { inc: 'artist-rels+url-rels+genres' }), artistAlbums(id)]);
+  const [a, albums, wd] = await Promise.all([mb('artist/' + id, { inc: 'artist-rels+url-rels+genres' }), artistAlbums(id), wikidataMembers(id)]);
   const isGroup = a.type === 'Group' || a.type === 'Orchestra' || a.type === 'Choir';
   const g = { members: [], memberOf: [], related: [], played: [], family: [] };
   for (const r of a.relations || []) {
@@ -76,6 +95,11 @@ async function loadArtistFocus(id) {
       g[REL_GROUP[r.type]].push(artistNode(r.artist, attrs || what));
     }
   }
+  addWikidata(g.members, wd.members);
+  addWikidata(g.memberOf, wd.memberOf);
+  // In the order they joined (anyone without dates last), so Wikidata's additions sit among the others.
+  const joined = (n) => (n.sub.match(/\b(\d{4})/) || [, '9999'])[1];
+  g.members.sort((x, y) => joined(x).localeCompare(joined(y)));
   const uniq = (list) => dedupe(list.map((n) => ({ ...n, id: n.href })));
   const genres = (a.genres || []).sort((x, y) => (y.count || 0) - (x.count || 0)).slice(0, 2).map((x) => x.name);
   const spotifyId = spotifyIdFrom(a.relations, 'artist');
