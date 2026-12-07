@@ -1,0 +1,90 @@
+9|Gale Sondergaard - Anthony Adverse;Beulah Bondi - The Gorgeous Hussy;Alice Brady - My Man Godfrey;Bonita Granville - These Three;Maria Ouspenskaya - Dodsworth
+10|Alice Brady - In Old Chicago;Andrea Leeds - Stage Door;Anne Shirley - Stella Dallas;Claire Trevor - Dead End;May Whitty - Night Must Fall
+11|Fay Bainter - Jezebel;Beulah Bondi - Of Human Hearts;Billie Burke - Merrily We Live;Spring Byington - You Can't Take It with You;Miliza Korjus - The Great Waltz
+12|Hattie McDaniel - Gone with the Wind;Olivia de Havilland - Gone with the Wind;Geraldine Fitzgerald - Wuthering Heights;Edna May Oliver - Drums Along the Mohawk;Maria Ouspenskaya - Love Affair
+13|Jane Darwell - The Grapes of Wrath;Judith Anderson - Rebecca;Ruth Hussey - The Philadelphia Story;Barbara O'Neil - All This, and Heaven Too;Marjorie Rambeau - Primrose Path
+14|Mary Astor - The Great Lie;Sara Allgood - How Green Was My Valley;Patricia Collinge - The Little Foxes;Teresa Wright - The Little Foxes;Margaret Wycherly - Sergeant York
+15|Teresa Wright - Mrs. Miniver;Gladys Cooper - Now, Voyager;Agnes Moorehead - The Magnificent Ambersons;Susan Peters - Random Harvest;May Whitty - Mrs. Miniver
+16|Katina Paxinou - For Whom the Bell Tolls;Gladys Cooper - The Song of Bernadette;Paulette Goddard - So Proudly We Hail!;Anne Revere - The Song of Bernadette;Lucile Watson - Watch on the Rhine
+17|Ethel Barrymore - None but the Lonely Heart;Jennifer Jones - Since You Went Away;Angela Lansbury - Gaslight;Aline MacMahon - Dragon Seed;Agnes Moorehead - Mrs. Parkington
+18|Anne Revere - National Velvet;Eve Arden - Mildred Pierce;Ann Blyth - Mildred Pierce;Angela Lansbury - The Picture of Dorian Gray;Joan Lorring - The Corn Is Green
+19|Anne Baxter - The Razor's Edge;Ethel Barrymore - The Spiral Staircase;Lillian Gish - Duel in the Sun;Flora Robson - Saratoga Trunk;Gale Sondergaard - Anna and the King of Siam
+20|Celeste Holm - Gentleman's Agreement;Ethel Barrymore - The Paradine Case;Gloria Grahame - Crossfire;Marjorie Main - The Egg and I;Anne Revere - Gentleman's Agreement
+21|Claire Trevor - Key Largo;Barbara Bel Geddes - I Remember Mama;Ellen Corby - I Remember Mama;Agnes Moorehead - Johnny Belinda;Jean Simmons - Hamlet
+22|Mercedes McCambridge - All the King's Men;Ethel Barrymore - Pinky;Celeste Holm - Come to the Stable;Elsa Lanchester - Come to the Stable;Ethel Waters - Pinky
+23|Josephine Hull - Harvey;Hope Emerson - Caged;Celeste Holm - All About Eve;Nancy Olson - Sunset Boulevard;Thelma Ritter - All About Eve
+24|Kim Hunter - A Streetcar Named Desire;Joan Blondell - The Blue Veil;Mildred Dunnock - Death of a Salesman;Lee Grant - Detective Story;Thelma Ritter - The Mating Season
+25|Gloria Grahame - The Bad and the Beautiful;Jean Hagen - Singin' in the Rain;Colette Marchand - Moulin Rouge;Terry Moore - Come Back, Little Sheba;Thelma Ritter - With a Song in My Heart
+26|Donna Reed - From Here to Eternity;Grace Kelly - Mogambo;Geraldine Page - Hondo;Marjorie Rambeau - Torch Song;Thelma Ritter - Pickup on South Street
+27|Eva Marie Saint - On the Waterfront;Nina Foch - Executive Suite;Katy Jurado - Broken Lance;Jan Sterling - The High and the Mighty;Claire Trevor - The High and the Mighty
+28|Jo Van Fleet - East of Eden;Betsy Blair - Marty;Peggy Lee - Pete Kelly's Blues;Marisa Pavan - The Rose Tattoo;Natalie Wood - Rebel Without a Cause
+29|Dorothy Malone - Written on the Wind;Mildred Dunnock - Baby Doll;Eileen Heckart - The Bad Seed;Mercedes McCambridge - Giant;Patty McCormack - The Bad Seed
+30|Miyoshi Umeki - Sayonara;Carolyn Jones - The Bachelor Party;Elsa Lanchester - Witness for the Prosecution;Hope Lange - Peyton Place;Diane Varsi - Peyton Place
+31|Wendy Hiller - Separate Tables;Peggy Cass - Auntie Mame;Martha Hyer - Some Came Running;Maureen Stapleton - Lonelyhearts;Cara Williams - The Defiant Ones
+32|Shelley Winters - The Diary of Anne Frank;Hermione Baddeley - Room at the Top;Susan Kohner - Imitation of Life;Juanita Moore - Imitation of Life;Thelma Ritter - Pillow Talk
+33|Shirley Jones - Elmer Gantry;Glynis Johns - The Sundowners;Shirley Knight - The Dark at the Top of the Stairs;Janet Leigh - Psycho;Mary Ure - Sons and Lovers
+34|Rita Moreno - West Side Story;Fay Bainter - The Children's Hour;Judy Garland - Judgment at Nuremberg;Lotte Lenya - The Roman Spring of Mrs. Stone;Una Merkel - Summer and Smoke
+35|Patty Duke - The Miracle Worker;Mary Badham - To Kill a Mockingbird;Shirley Knight - Sweet Bird of Youth;Angela Lansbury - The Manchurian Candidate;Thelma Ritter - Birdman of Alcatraz
+36|Margaret Rutherford - The V.I.P.s;Diane Cilento - Tom Jones;Edith Evans - Tom Jones;Joyce Redman - Tom Jones;Lilia Skala - Lilies of the Field
+37|Lila Kedrova - Zorba the Greek;Gladys Cooper - My Fair Lady;Edith Evans - The Chalk Garden;Grayson Hall - The Night of the Iguana;Agnes Moorehead - Hush...Hush, Sweet Charlotte
+38|Shelley Winters - A Patch of Blue;Ruth Gordon - Inside Daisy Clover;Joyce Redman - Othello;Maggie Smith - Othello;Peggy Wood - The Sound of Music
+39|Sandy Dennis - Who's Afraid of Virginia Woolf?;Wendy Hiller - A Man for All Seasons;Jocelyne LaGarde - Hawaii;Vivien Merchant - Alfie;Geraldine Page - You're a Big Boy Now
+40|Estelle Parsons - Bonnie and Clyde;Carol Channing - Thoroughly Modern Millie;Mildred Natwick - Barefoot in the Park;Beah Richards - Guess Who's Coming to Dinner;Katharine Ross - The Graduate
+41|Ruth Gordon - Rosemary's Baby;Lynn Carlin - Faces;Sondra Locke - The Heart Is a Lonely Hunter;Kay Medford - Funny Girl;Estelle Parsons - Rachel, Rachel
+42|Goldie Hawn - Cactus Flower;Catherine Burns - Last Summer;Dyan Cannon - Bob & Carol & Ted & Alice;Sylvia Miles - Midnight Cowboy;Susannah York - They Shoot Horses, Don't They?
+43|Helen Hayes - Airport;Karen Black - Five Easy Pieces;Lee Grant - The Landlord;Sally Kellerman - MASH;Maureen Stapleton - Airport
+44|Cloris Leachman - The Last Picture Show;Ann-Margret - Carnal Knowledge;Ellen Burstyn - The Last Picture Show;Barbara Harris - Who Is Harry Kellerman and Why Is He Saying Those Terrible Things About Me?;Margaret Leighton - The Go-Between
+45|Eileen Heckart - Butterflies Are Free;Jeannie Berlin - The Heartbreak Kid;Geraldine Page - Pete 'n' Tillie;Susan Tyrrell - Fat City;Shelley Winters - The Poseidon Adventure
+46|Tatum O'Neal - Paper Moon;Linda Blair - The Exorcist;Candy Clark - American Graffiti;Madeline Kahn - Paper Moon;Sylvia Sidney - Summer Wishes, Winter Dreams
+47|Ingrid Bergman - Murder on the Orient Express;Valentina Cortese - Day for Night;Madeline Kahn - Blazing Saddles;Diane Ladd - Alice Doesn't Live Here Anymore;Talia Shire - The Godfather Part II
+48|Lee Grant - Shampoo;Ronee Blakley - Nashville;Sylvia Miles - Farewell, My Lovely;Lily Tomlin - Nashville;Brenda Vaccaro - Once Is Not Enough
+49|Beatrice Straight - Network;Jane Alexander - All the President's Men;Jodie Foster - Taxi Driver;Lee Grant - Voyage of the Damned;Piper Laurie - Carrie
+50|Vanessa Redgrave - Julia;Leslie Browne - The Turning Point;Quinn Cummings - The Goodbye Girl;Melinda Dillon - Close Encounters of the Third Kind;Tuesday Weld - Looking for Mr. Goodbar
+51|Maggie Smith - California Suite;Dyan Cannon - Heaven Can Wait;Penelope Milford - Coming Home;Maureen Stapleton - Interiors;Meryl Streep - The Deer Hunter
+52|Meryl Streep - Kramer vs. Kramer;Jane Alexander - Kramer vs. Kramer;Barbara Barrie - Breaking Away;Candice Bergen - Starting Over;Mariel Hemingway - Manhattan
+53|Mary Steenburgen - Melvin and Howard;Eileen Brennan - Private Benjamin;Eva Le Gallienne - Resurrection;Cathy Moriarty - Raging Bull;Diana Scarwid - Inside Moves
+54|Maureen Stapleton - Reds;Melinda Dillon - Absence of Malice;Jane Fonda - On Golden Pond;Joan Hackett - Only When I Laugh;Elizabeth McGovern - Ragtime
+55|Jessica Lange - Tootsie;Glenn Close - The World According to Garp;Teri Garr - Tootsie;Kim Stanley - Frances;Lesley Ann Warren - Victor/Victoria
+56|Linda Hunt - The Year of Living Dangerously;Cher - Silkwood;Glenn Close - The Big Chill;Amy Irving - Yentl;Alfre Woodard - Cross Creek
+57|Peggy Ashcroft - A Passage to India;Glenn Close - The Natural;Lindsay Crouse - Places in the Heart;Christine Lahti - Swing Shift;Geraldine Page - The Pope of Greenwich Village
+58|Anjelica Huston - Prizzi's Honor;Margaret Avery - The Color Purple;Amy Madigan - Twice in a Lifetime;Meg Tilly - Agnes of God;Oprah Winfrey - The Color Purple
+59|Dianne Wiest - Hannah and Her Sisters;Tess Harper - Crimes of the Heart;Piper Laurie - Children of a Lesser God;Mary Elizabeth Mastrantonio - The Color of Money;Maggie Smith - A Room with a View
+60|Olympia Dukakis - Moonstruck;Norma Aleandro - Gaby: A True Story;Anne Archer - Fatal Attraction;Anne Ramsey - Throw Momma from the Train;Ann Sothern - The Whales of August
+61|Geena Davis - The Accidental Tourist;Joan Cusack - Working Girl;Frances McDormand - Mississippi Burning;Michelle Pfeiffer - Dangerous Liaisons;Sigourney Weaver - Working Girl
+62|Brenda Fricker - My Left Foot;Anjelica Huston - Enemies, A Love Story;Lena Olin - Enemies, A Love Story;Julia Roberts - Steel Magnolias;Dianne Wiest - Parenthood
+63|Whoopi Goldberg - Ghost;Annette Bening - The Grifters;Lorraine Bracco - GoodFellas;Diane Ladd - Wild at Heart;Mary McDonnell - Dances With Wolves
+64|Mercedes Ruehl - The Fisher King;Diane Ladd - Rambling Rose;Juliette Lewis - Cape Fear;Kate Nelligan - The Prince of Tides;Jessica Tandy - Fried Green Tomatoes
+65|Marisa Tomei - My Cousin Vinny;Judy Davis - Husbands and Wives;Joan Plowright - Enchanted April;Vanessa Redgrave - Howards End;Miranda Richardson - Damage
+66|Anna Paquin - The Piano;Holly Hunter - The Firm;Rosie Perez - Fearless;Winona Ryder - The Age of Innocence;Emma Thompson - In the Name of the Father
+67|Dianne Wiest - Bullets Over Broadway;Rosemary Harris - Tom & Viv;Helen Mirren - The Madness of King George;Uma Thurman - Pulp Fiction;Jennifer Tilly - Bullets Over Broadway
+68|Mira Sorvino - Mighty Aphrodite;Joan Allen - Nixon;Kathleen Quinlan - Apollo 13;Mare Winningham - Georgia;Kate Winslet - Sense and Sensibility
+69|Juliette Binoche - The English Patient;Joan Allen - The Crucible;Lauren Bacall - The Mirror Has Two Faces;Barbara Hershey - The Portrait of a Lady;Marianne Jean-Baptiste - Secrets & Lies
+70|Kim Basinger - L.A. Confidential;Joan Cusack - In & Out;Minnie Driver - Good Will Hunting;Julianne Moore - Boogie Nights;Gloria Stuart - Titanic
+71|Judi Dench - Shakespeare in Love;Kathy Bates - Primary Colors;Brenda Blethyn - Little Voice;Rachel Griffiths - Hilary and Jackie;Lynn Redgrave - Gods and Monsters
+72|Angelina Jolie - Girl, Interrupted;Toni Collette - The Sixth Sense;Catherine Keener - Being John Malkovich;Samantha Morton - Sweet and Lowdown;Chloë Sevigny - Boys Don't Cry
+73|Marcia Gay Harden - Pollock;Judi Dench - Chocolat;Kate Hudson - Almost Famous;Frances McDormand - Almost Famous;Julie Walters - Billy Elliot
+74|Jennifer Connelly - A Beautiful Mind;Helen Mirren - Gosford Park;Maggie Smith - Gosford Park;Marisa Tomei - In the Bedroom;Kate Winslet - Iris
+75|Catherine Zeta-Jones - Chicago;Kathy Bates - About Schmidt;Julianne Moore - The Hours;Queen Latifah - Chicago;Meryl Streep - Adaptation.
+76|Renée Zellweger - Cold Mountain;Shohreh Aghdashloo - House of Sand and Fog;Patricia Clarkson - Pieces of April;Marcia Gay Harden - Mystic River;Holly Hunter - Thirteen
+77|Cate Blanchett - The Aviator;Laura Linney - Kinsey;Virginia Madsen - Sideways;Sophie Okonedo - Hotel Rwanda;Natalie Portman - Closer
+78|Rachel Weisz - The Constant Gardener;Amy Adams - Junebug;Catherine Keener - Capote;Frances McDormand - North Country;Michelle Williams - Brokeback Mountain
+79|Jennifer Hudson - Dreamgirls;Adriana Barraza - Babel;Cate Blanchett - Notes on a Scandal;Abigail Breslin - Little Miss Sunshine;Rinko Kikuchi - Babel
+80|Tilda Swinton - Michael Clayton;Cate Blanchett - I'm Not There;Ruby Dee - American Gangster;Saoirse Ronan - Atonement;Amy Ryan - Gone Baby Gone
+81|Penélope Cruz - Vicky Cristina Barcelona;Amy Adams - Doubt;Viola Davis - Doubt;Taraji P. Henson - The Curious Case of Benjamin Button;Marisa Tomei - The Wrestler
+82|Mo'Nique - Precious;Penélope Cruz - Nine;Vera Farmiga - Up in the Air;Maggie Gyllenhaal - Crazy Heart;Anna Kendrick - Up in the Air
+83|Melissa Leo - The Fighter;Amy Adams - The Fighter;Helena Bonham Carter - The King's Speech;Hailee Steinfeld - True Grit;Jacki Weaver - Animal Kingdom
+84|Octavia Spencer - The Help;Bérénice Bejo - The Artist;Jessica Chastain - The Help;Melissa McCarthy - Bridesmaids;Janet McTeer - Albert Nobbs
+85|Anne Hathaway - Les Misérables;Amy Adams - The Master;Sally Field - Lincoln;Helen Hunt - The Sessions;Jacki Weaver - Silver Linings Playbook
+86|Lupita Nyong'o - 12 Years a Slave;Sally Hawkins - Blue Jasmine;Jennifer Lawrence - American Hustle;Julia Roberts - August: Osage County;June Squibb - Nebraska
+87|Patricia Arquette - Boyhood;Laura Dern - Wild;Keira Knightley - The Imitation Game;Emma Stone - Birdman;Meryl Streep - Into the Woods
+88|Alicia Vikander - The Danish Girl;Jennifer Jason Leigh - The Hateful Eight;Rooney Mara - Carol;Rachel McAdams - Spotlight;Kate Winslet - Steve Jobs
+89|Viola Davis - Fences;Naomie Harris - Moonlight;Nicole Kidman - Lion;Octavia Spencer - Hidden Figures;Michelle Williams - Manchester by the Sea
+90|Allison Janney - I, Tonya;Mary J. Blige - Mudbound;Lesley Manville - Phantom Thread;Laurie Metcalf - Lady Bird;Octavia Spencer - The Shape of Water
+91|Regina King - If Beale Street Could Talk;Amy Adams - Vice;Marina de Tavira - Roma;Emma Stone - The Favourite;Rachel Weisz - The Favourite
+92|Laura Dern - Marriage Story;Kathy Bates - Richard Jewell;Scarlett Johansson - Jojo Rabbit;Florence Pugh - Little Women;Margot Robbie - Bombshell
+93|Yuh-jung Youn - Minari;Maria Bakalova - Borat Subsequent Moviefilm;Glenn Close - Hillbilly Elegy;Olivia Colman - The Father;Amanda Seyfried - Mank
+94|Ariana DeBose - West Side Story;Jessie Buckley - The Lost Daughter;Judi Dench - Belfast;Kirsten Dunst - The Power of the Dog;Aunjanue Ellis-Taylor - King Richard
+95|Jamie Lee Curtis - Everything Everywhere All at Once;Angela Bassett - Black Panther: Wakanda Forever;Hong Chau - The Whale;Kerry Condon - The Banshees of Inisherin;Stephanie Hsu - Everything Everywhere All at Once
+96|Da'Vine Joy Randolph - The Holdovers;Emily Blunt - Oppenheimer;Danielle Brooks - The Color Purple;America Ferrera - Barbie;Jodie Foster - Nyad
+97|Zoe Saldaña - Emilia Pérez;Monica Barbaro - A Complete Unknown;Ariana Grande - Wicked;Felicity Jones - The Brutalist;Isabella Rossellini - Conclave
+98|Amy Madigan - Weapons;Elle Fanning - Sentimental Value;Inga Ibsdotter Lilleaas - Sentimental Value;Wunmi Mosaku - Sinners;Teyana Taylor - One Battle After Another

@@ -2,7 +2,7 @@
 2|Warner Baxter - In Old Arizona;George Bancroft - Thunderbolt;Chester Morris - Alibi;Paul Muni - The Valiant;Lewis Stone - The Patriot
 3|George Arliss - Disraeli;Wallace Beery - The Big House;Maurice Chevalier - The Love Parade;Ronald Colman - Condemned;Lawrence Tibbett - The Rogue Song
 4|Lionel Barrymore - A Free Soul;Jackie Cooper - Skippy;Richard Dix - Cimarron;Fredric March - The Royal Family of Broadway;Adolphe Menjou - The Front Page
-5|Wallace Beery - The Champ;Fredric March - Dr. Jekyll and Mr. Hyde;Alfred Lunt - The Guardsman
+5|Wallace Beery - The Champ;=Fredric March - Dr. Jekyll and Mr. Hyde;Alfred Lunt - The Guardsman
 6|Charles Laughton - The Private Life of Henry VIII;Leslie Howard - Berkeley Square;Paul Muni - I Am a Fugitive from a Chain Gang
 7|Clark Gable - It Happened One Night;Frank Morgan - The Affairs of Cellini;William Powell - The Thin Man
 8|Victor McLaglen - The Informer;Clark Gable - Mutiny on the Bounty;Charles Laughton - Mutiny on the Bounty;Paul Muni - Black Fury;Franchot Tone - Mutiny on the Bounty

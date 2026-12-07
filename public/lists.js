@@ -1,9 +1,11 @@
-// Lists & Awards: AFI's 100 Years...100 Movies and the Academy Award for Best Picture.
+// Lists & Awards: AFI's 100 Years...100 Movies and the Academy Awards (Picture, Director and the four acting awards).
 // The lists are plain data (public/data/lists.json). Each film is matched to its TMDB entry here in the browser
 // by title and year; matches are remembered in localStorage. Matches we are not sure about are flagged with ⚠.
 // Relies on globals from index.html: tmdb(), card(), esc(), view, pushTrail(); and homeTabsHtml() from home.js.
 
 const LISTS = { data: null, running: 0 };
+// The person awards, in the order they appear on the Lists & Awards page (keys match public/data/lists.json).
+const PERSON_LABELS = { director: 'Best Director', actor: 'Best Actor', actress: 'Best Actress', supportingactor: 'Best Supporting Actor', supportingactress: 'Best Supporting Actress' };
 const MATCH_KEY = 'listMatches:v1';
 let MATCHES = {};
 try { MATCHES = JSON.parse(localStorage.getItem(MATCH_KEY) || '{}'); } catch (e) { MATCHES = {}; }
@@ -75,8 +77,14 @@ async function matchEntry(entry) {
 // Names are not unique, so we find the film first and look the person up in that film's credits.
 // If that fails we fall back to a name search and flag the result.
 const CREDITS = {};
-const sameName = (a, b) => normTitle(a) === normTitle(b);
+// "J. K. Simmons" = "J.K. Simmons": spacing around initials does not count.
+const sameName = (a, b) => normTitle(a).replace(/ /g, '') === normTitle(b).replace(/ /g, '');
 const looseName = (a, b) => { const A = normTitle(a).split(' '), B = normTitle(b).split(' '); return A[A.length - 1] === B[B.length - 1] && A[0][0] === B[0][0]; };
+// Only used inside one film's cast, where a false match is very unlikely: every part of the shorter name appears in
+// the longer one, in any order ("Salma Hayek" / "Salma Hayek Pinault", "Harry Carey Sr." / "Harry Carey",
+// "Yuh-jung Youn" / "Youn Yuh-jung").
+const nameParts = (s) => normTitle(String(s).replace(/-/g, ' ')).split(' ').filter((w) => w && !/^(sr|jr|ii|iii)$/.test(w));
+const subsetName = (a, b) => { const A = nameParts(a), B = nameParts(b); const [s, l] = A.length <= B.length ? [A, B] : [B, A]; return s.length >= 2 && s.every((w) => l.includes(w)); };
 
 async function matchPerson(entry) {
   const key = 'p|' + entry.name + '|' + entry.film + '|' + entry.year;
@@ -89,7 +97,7 @@ async function matchPerson(entry) {
       const cr = CREDITS[fm.id] || (CREDITS[fm.id] = await tmdb('/movie/' + fm.id + '/credits'));
       const pool = entry.role === 'director' ? (cr.crew || []).filter((c) => c.job === 'Director') : (cr.cast || []);
       let p = pool.find((c) => sameName(c.name, entry.name)), sure = true;
-      if (!p) { p = pool.find((c) => looseName(c.name, entry.name)); sure = false; }
+      if (!p) { p = pool.find((c) => looseName(c.name, entry.name) || subsetName(c.name, entry.name)); sure = false; }
       if (p) found = { id: p.id, name: p.name, poster: p.profile_path || '', sure };
     }
     if (!found) {
@@ -158,7 +166,7 @@ async function showLists(which, arg) {
   let data;
   try { data = await loadLists(); }
   catch (e) { view.innerHTML = `<p class="msg">${esc(e.message)}</p>`; return; }
-  pushTrail('lists' + (which || ''), { afi100: 'AFI 100', bestpicture: 'Best Picture', director: 'Best Director', actor: 'Best Actor' }[which] || 'Lists & Awards');
+  pushTrail('lists' + (which || ''), { afi100: 'AFI 100', bestpicture: 'Best Picture', ...PERSON_LABELS }[which] || 'Lists & Awards');
 
   if (!which) {
     const bp = data.bestpicture.years;
@@ -166,7 +174,7 @@ async function showLists(which, arg) {
       `<div class="hubgrid">
         <div class="hub" onclick="location.hash='#/lists/afi100'"><h3>${esc(data.afi100.name)}</h3><p>${esc(data.afi100.blurb)}</p><span>${data.afi100.items.length} films</span></div>
         <div class="hub" onclick="location.hash='#/lists/bestpicture'"><h3>${esc(data.bestpicture.name)}</h3><p>${esc(data.bestpicture.blurb)}</p><span>${bp.length} ceremonies · ${bp.reduce((n, y) => n + y.films.length, 0)} films</span></div>
-        ${['director', 'actor'].map((k) => `<div class="hub" onclick="location.hash='#/lists/${k}'"><h3>${esc(data[k].name)}</h3><p>${esc(data[k].blurb)}</p><span>${data[k].years.length} ceremonies · ${data[k].years.reduce((n, y) => n + y.entries.length, 0)} nominations</span></div>`).join('')}
+        ${Object.keys(PERSON_LABELS).filter((k) => data[k]).map((k) => `<div class="hub" onclick="location.hash='#/lists/${k}'"><h3>${esc(data[k].name)}</h3><p>${esc(data[k].blurb)}</p><span>${data[k].years.length} ceremonies · ${data[k].years.reduce((n, y) => n + y.entries.length, 0)} nominations</span></div>`).join('')}
       </div>`;
     return;
   }
@@ -211,11 +219,11 @@ async function showLists(which, arg) {
     }
     return;
   }
-  if (which === 'director' || which === 'actor') { await showPersonAward(data[which], which, arg); return; }
+  if (PERSON_LABELS[which] && data[which]) { await showPersonAward(data[which], which, arg); return; }
   view.innerHTML = '<p class="msg">Unknown list.</p>';
 }
 
-// Best Director / Best Actor: every nominee is a person card (photo, name, film). Winners first.
+// Best Director and the acting awards: every nominee is a person card (photo, name, film). Winners first.
 async function showPersonAward(A, which, arg) {
   const decades = [...new Set(A.years.map((y) => Math.floor(y.filmYear / 10) * 10))];
   const mode = arg || 'winners';

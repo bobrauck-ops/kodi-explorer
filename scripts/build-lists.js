@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Turns the plain-text sources in data-src/ into public/data/lists.json.
 // Run from the project folder:  node scripts/build-lists.js
-// Sources: AFI's 100 Years...100 Movies (10th Anniversary Edition, 2007) and the Academy Award for Best Picture,
-// both copied from Wikipedia (CC BY-SA). The films are matched to TMDB inside the app, not here.
+// Sources: AFI's 100 Years...100 Movies (10th Anniversary Edition, 2007) and the Academy Awards for Best Picture,
+// Director and the four acting categories, copied from Wikipedia (CC BY-SA). The films are matched to TMDB inside the app, not here.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, 'data-src', f), 'utf8').split('\n').filter((l) => l.trim());
@@ -19,7 +19,7 @@ const years = read('bestpicture.txt').map((l) => {
 });
 years.forEach((y, i) => { if (y.ceremony !== i + 1) throw new Error('Ceremony numbers out of order at ' + y.label); });
 
-// Best Director / Best Actor: one line per ceremony, "Name - Film;Name - Film;...", winner first.
+// Best Director and the acting awards: one line per ceremony, "Name - Film;Name - Film;...", winner first.
 // A leading "=" marks a co-winner (a shared award). The label and film year come from the Best Picture list.
 function personAward(file, role) {
   return read(file).map((l) => {
@@ -38,8 +38,14 @@ function personAward(file, role) {
 }
 const director = personAward('bestdirector.txt', 'director');
 const actor = personAward('bestactor.txt', 'actor');
-for (const [n, a] of [['director', director], ['actor', actor]]) {
-  if (a.length !== years.length) throw new Error(n + ' file has ' + a.length + ' ceremonies, expected ' + years.length);
+const actress = personAward('bestactress.txt', 'actor');
+// The supporting awards began at the 9th ceremony (films of 1936), so their files start there.
+const supActor = personAward('supportingactor.txt', 'actor');
+const supActress = personAward('supportingactress.txt', 'actor');
+for (const [n, a, first] of [['director', director, 1], ['actor', actor, 1], ['actress', actress, 1], ['supportingactor', supActor, 9], ['supportingactress', supActress, 9]]) {
+  const want = years.length - first + 1;
+  if (a.length !== want || a[0].ceremony !== first) throw new Error(n + ' file has ' + a.length + ' ceremonies from ' + (a[0] && a[0].ceremony) + ', expected ' + want + ' from ' + first);
+  a.forEach((y, i) => { if (y.ceremony !== first + i) throw new Error(n + ': ceremony ' + y.ceremony + ' out of order'); });
 }
 
 const out = {
@@ -64,10 +70,27 @@ const out = {
     blurb: 'Every winner and nominee, with the film they were nominated for.',
     source: 'https://en.wikipedia.org/wiki/Academy_Award_for_Best_Actor', years: actor,
   },
+  actress: {
+    name: 'Academy Award for Best Actress', role: 'actor',
+    blurb: 'Every winner and nominee, with the film they were nominated for.',
+    source: 'https://en.wikipedia.org/wiki/Academy_Award_for_Best_Actress', years: actress,
+  },
+  supportingactor: {
+    name: 'Academy Award for Best Supporting Actor', role: 'actor',
+    blurb: 'Every winner and nominee since the award began (films of 1936), with the film they were nominated for.',
+    source: 'https://en.wikipedia.org/wiki/Academy_Award_for_Best_Supporting_Actor', years: supActor,
+  },
+  supportingactress: {
+    name: 'Academy Award for Best Supporting Actress', role: 'actor',
+    blurb: 'Every winner and nominee since the award began (films of 1936), with the film they were nominated for.',
+    source: 'https://en.wikipedia.org/wiki/Academy_Award_for_Best_Supporting_Actress', years: supActress,
+  },
 };
 fs.mkdirSync(path.join(root, 'public', 'data'), { recursive: true });
 fs.writeFileSync(path.join(root, 'public', 'data', 'lists.json'), JSON.stringify(out));
 const total = years.reduce((n, y) => n + y.films.length, 0);
 const count = (a) => a.reduce((n, y) => n + y.entries.length, 0);
-console.log(`Director: ${director.length} ceremonies, ${count(director)} nominations. Actor: ${actor.length} ceremonies, ${count(actor)} nominations.`);
+for (const [n, a] of [['Director', director], ['Actor', actor], ['Actress', actress], ['Supporting Actor', supActor], ['Supporting Actress', supActress]]) {
+  console.log(`${n}: ${a.length} ceremonies, ${count(a)} nominations, ${a.reduce((k, y) => k + y.entries.filter((e) => e.winner).length, 0)} winners.`);
+}
 console.log(`AFI: ${afi.length} films. Best Picture: ${years.length} ceremonies, ${total} films, ${years.filter((y) => y.films.filter((f) => f.winner).length === 1).length} winners.`);

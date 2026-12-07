@@ -27,7 +27,8 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
   clicking the logo keeps the current selection. To make the picks more or less famous, change
   `HOME_RULES` at the top of `public/home.js`.
 - **Lists & Awards** (third home tab, prototype): browse **AFI's 100 Years...100 Movies** (2007 edition), the
-  **Academy Award for Best Picture**, **Best Director** and **Best Actor** (every winner and nominee, by year; filter
+  **Academy Award for Best Picture**, **Best Director**, **Best Actor**, **Best Actress**, **Best Supporting Actor** and
+  **Best Supporting Actress** (every winner and nominee, by year; the supporting awards start in 1936; filter
   by decade or show winners only). Film pages open the film graph; director and actor cards open that person's graph.
   The lists are stored in `public/data/lists.json`; each film is matched to TMDB in your browser the first
   time you open a list (a few seconds, then cached). For people, the app finds the film first and then the
