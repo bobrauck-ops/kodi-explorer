@@ -36,7 +36,10 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
   different spelling, or found only by a name search) shows **⚠ TMDB: name** so you can check it; one with no match
   links to a search instead. **Show only matches to double-check** hides the sure matches and **Re-match all** clears
   the cache. The list text comes from Wikipedia (CC BY-SA). To update it (for example after the next Oscars), edit
-  the files in `data-src/` and run `node scripts/build-lists.js`.
+  the files in `data-src/` and run `node scripts/build-lists.js`. The acting lists can be downloaded fresh instead of
+  edited by hand: `node scripts/wiki-award.js Best_Actress > data-src/bestactress.txt` (likewise `Best_Actor`,
+  `Best_Supporting_Actor` > `supportingactor.txt`, `Best_Supporting_Actress` > `supportingactress.txt`). Check the change
+  with `git diff` before building. Best Picture and Best Director are still edited by hand.
 - **Play on Kodi** appears on movie pages.
 - **Details & trailer** (next to Play, in both views) opens a panel with the trailer and the
   movie's tagline, overview, release date, runtime, US rating, score, language, countries,
