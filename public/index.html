@@ -102,6 +102,19 @@
   .noimg.mart { aspect-ratio:1; font-size:15px; color:#4dd8c0; padding:10px; }
   button.play.spotify { background:#1ed760; color:#06210f; }
   .gbar a.srcl { white-space:nowrap; margin:0; }
+  .mhero img.sq { width:220px; aspect-ratio:1; object-fit:cover; } .mhero img.round { width:200px; aspect-ratio:1; object-fit:cover; border-radius:50%; }
+  .mhero .srcl { margin-left:14px; }
+  .mgrid .card img.sq { aspect-ratio:1; } .mgrid .noimg { aspect-ratio:1; }
+  .trsum { color:var(--dim); font-weight:400; font-size:13px; text-transform:none; letter-spacing:0; }
+  .tracks { max-width:900px; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-bottom:8px; }
+  .trk { display:flex; align-items:center; gap:12px; padding:7px 14px; border-top:1px solid var(--line); cursor:pointer; }
+  .trk:first-child { border-top:0; } .trk:hover { background:var(--panel); } .trk.on { background:#173322; }
+  .trp { background:none; border:1px solid var(--line); color:#1ed760; border-radius:50%; width:30px; height:30px; font-size:11px; cursor:pointer; flex:none; }
+  .trk:hover .trp, .trk.on .trp { background:#1ed760; color:#06210f; border-color:#1ed760; }
+  .trn { color:var(--dim); width:26px; text-align:right; font-size:13px; flex:none; }
+  .trt { flex:1; } .trt small { display:block; color:var(--dim); font-size:12px; }
+  .trl { color:var(--dim); font-size:13px; font-variant-numeric:tabular-nums; }
+  .trdisc { padding:8px 14px; color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.06em; background:var(--panel); border-top:1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -253,9 +266,8 @@ async function route() {
   if (!(parts[0] === 'g' && GRAPH.leaving)) view.innerHTML = '<p class="msg">Loading…</p>';
   // toggle between the graph view and the list view of the same item
   const alt = $('#alt');
-  // Music has no list view yet.
-  if (parts[0] === 'g' && parts[1] && parts[1] !== 'artist' && parts[1] !== 'album') { alt.textContent = '☰ List view'; alt.href = '#/' + parts.slice(1).join('/'); alt.style.display = ''; }
-  else if (['movie', 'person', 'company', 'year', 'genre', 'tv', 'network', 'tvyear', 'tvgenre'].includes(parts[0])) { alt.textContent = '◇ Graph view'; alt.href = '#/g/' + parts.join('/'); alt.style.display = ''; }
+  if (parts[0] === 'g' && parts[1]) { alt.textContent = '☰ List view'; alt.href = '#/' + parts.slice(1).join('/'); alt.style.display = ''; }
+  else if (['movie', 'person', 'company', 'year', 'genre', 'tv', 'network', 'tvyear', 'tvgenre', 'artist', 'album'].includes(parts[0])) { alt.textContent = '◇ Graph view'; alt.href = '#/g/' + parts.join('/'); alt.style.display = ''; }
   else alt.style.display = 'none';
   try {
     if (parts[0] === 'g') await showGraph(parts[1], parts[2], decodeURIComponent(parts[3] || ''));
@@ -266,6 +278,7 @@ async function route() {
     else if (parts[0] === 'genre') await showGenre(parts[1], decodeURIComponent(parts[2] || 'Genre'));
     else if (parts[0] === 'lists') await showLists(parts[1], parts[2]);
     else if (parts[0] === 'music') await showMusic(parts[1], decodeURIComponent(parts[2] || ''));
+    else if ((parts[0] === 'artist' || parts[0] === 'album') && MB_UUID.test(parts[1] || '')) await showMusicList(parts[0], parts[1]);
     else if (parts[0] === 'tv') await showTv(parts[1]);
     else if (parts[0] === 'network') await showNetwork(parts[1]);
     else if (parts[0] === 'tvyear') await showTvYear(parts[1]);

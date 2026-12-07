@@ -8,6 +8,7 @@
 //     GET  /spotify/callback          -> Spotify sends you back here (must match the Redirect URI in the Spotify app)
 //     GET  /spotify/artist?id=...     -> { image } artist photo for the centre of the graph
 //     POST /spotify/play {kind:'album'|'artist', spotifyId?, title, artist, year?} -> plays it in the Spotify app
+//          kind:'track' also needs {track, trackNumber}: plays the album starting from that song
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -167,7 +168,13 @@ module.exports = function music(cfg, root, port) {
     .replace(/\s+-\s+.*(remaster|deluxe|edition|version|anniversary|expanded).*$/, '')
     .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
 
+  const albumMatches = new Map();   // "title|artist|year" -> match, for this run of the server
   async function findAlbum(title, artist, year) {
+    const key = [title, artist, year].join('|');
+    if (!albumMatches.has(key)) albumMatches.set(key, await searchAlbum(title, artist, year));
+    return albumMatches.get(key);
+  }
+  async function searchAlbum(title, artist, year) {
     const tries = [`album:${title} artist:${artist}`, `${title} ${artist}`];
     for (const q of tries) {
       const d = await api('GET', '/search?type=album&limit=10&q=' + encodeURIComponent(q));
@@ -184,6 +191,27 @@ module.exports = function music(cfg, root, port) {
       if (best) return { uri: best.a.uri, name: best.a.name, artist: (best.a.artists || []).map((x) => x.name).join(', '), year: (best.a.release_date || '').slice(0, 4), sure: best.sure };
     }
     return null;
+  }
+
+  // A song's title on Spotify often has extras: "Dreams - 2004 Remaster", "Song (feat. X)". Compare without them.
+  const normTrack = (s) => norm(String(s || '')
+    .replace(/\s*[([](feat|ft|with)\.? .*?[)\]]/gi, '')
+    .replace(/\s+-\s+.*(remaster|version|mix|edit|mono|stereo|live|demo|take).*$/i, ''));
+
+  // Which song on Spotify's edition of the album is this one? By title first; by position only if the title is not found.
+  async function findTrack(albumUri, title, number) {
+    const id = albumUri.split(':').pop();
+    let items = [], next = '/albums/' + id + '/tracks?limit=50';
+    while (next && items.length < 300) {
+      const d = await api('GET', next);
+      items = items.concat((d && d.items) || []);
+      next = d && d.next ? d.next.replace('https://api.spotify.com/v1', '') : '';
+    }
+    const want = normTrack(title);
+    let t = items.find((x) => normTrack(x.name) === want), sure = true;
+    if (!t) { t = items.find((x) => normTrack(x.name).startsWith(want) || want.startsWith(normTrack(x.name))); sure = false; }
+    if (!t && number) { t = items[number - 1]; sure = false; }
+    return t ? { uri: t.uri, name: t.name, sure } : null;
   }
 
   async function findArtist(name) {
@@ -212,19 +240,26 @@ module.exports = function music(cfg, root, port) {
     for await (const c of req) body += c;
     let p;
     try { p = JSON.parse(body || '{}'); } catch (e) { return json(res, 400, { error: 'Bad request' }); }
-    if (!['album', 'artist'].includes(p.kind)) return json(res, 400, { error: 'kind must be album or artist' });
+    if (!['album', 'artist', 'track'].includes(p.kind)) return json(res, 400, { error: 'kind must be album, artist or track' });
     const sid = /^[A-Za-z0-9]{22}$/.test(p.spotifyId || '') ? p.spotifyId : '';
+    const kind = p.kind === 'artist' ? 'artist' : 'album';   // a song is played from within its album
     try {
       let match;
-      if (sid) match = { uri: `spotify:${p.kind}:${sid}`, name: p.title || p.artist, sure: true, linked: true };
-      else if (p.kind === 'album') match = await findAlbum(String(p.title || ''), String(p.artist || ''), parseInt(p.year, 10) || 0);
+      if (sid) match = { uri: `spotify:${kind}:${sid}`, name: p.title || p.artist, sure: true, linked: true };
+      else if (kind === 'album') match = await findAlbum(String(p.title || ''), String(p.artist || ''), parseInt(p.year, 10) || 0);
       else match = await findArtist(String(p.artist || p.title || ''));
       if (!match) return json(res, 404, { error: `Could not find “${p.title || p.artist}” on Spotify.` });
+      let track = null;
+      if (p.kind === 'track') {
+        track = await findTrack(match.uri, String(p.track || ''), parseInt(p.trackNumber, 10) || 0);
+        if (!track) return json(res, 404, { error: `Could not find “${p.track}” on Spotify's copy of “${match.name}”.` });
+      }
       const dev = await pickDevice();
       if (!dev) return json(res, 409, { error: 'No Spotify player found. Open the Spotify app (on this Mac or your phone) and try again.' });
-      console.log('[spotify] play', match.uri, 'on', dev.name);
-      await api('PUT', '/me/player/play?device_id=' + encodeURIComponent(dev.id), { context_uri: match.uri });
-      json(res, 200, { ok: true, match, device: dev.name });
+      console.log('[spotify] play', match.uri, track ? 'from ' + track.uri : '', 'on', dev.name);
+      // Starting a song inside its album means the rest of the album plays on after it.
+      await api('PUT', '/me/player/play?device_id=' + encodeURIComponent(dev.id), { context_uri: match.uri, ...(track ? { offset: { uri: track.uri } } : {}) });
+      json(res, 200, { ok: true, match, track, device: dev.name });
     } catch (e) {
       if (e.code === 'NOAUTH') return json(res, 401, { error: 'Not connected to Spotify', login: true });
       if (e.reason === 'PREMIUM_REQUIRED') return json(res, 403, { error: 'Spotify says this needs a Premium account.' });

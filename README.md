@@ -44,7 +44,8 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
 - **Music** (fourth home tab, prototype): search for an artist or band, then click through their **members**, the bands
   they were **part of**, **related acts**, musicians they **played with**, **family & teachers** and their **albums**. An
   album shows who it **features**, who **produced** and **wrote** it, the **musicians** on it and **more by** the same
-  artist. **Play on Spotify** plays the artist or album in the Spotify app (it opens Spotify on this Mac if no Spotify
+  artist, plus the **tracklist**: click a song to play the album from that song. The **List view / Graph view** button in
+  the header switches between the graph and a page of cards, as for films. **Play on Spotify** plays the artist or album in the Spotify app (it opens Spotify on this Mac if no Spotify
   player is running). If Spotify's copy is not an exact match (a different edition, say) a ⚠ message says what is playing.
   Music data comes from [MusicBrainz](https://musicbrainz.org), a volunteer-edited open database: it is thorough for
   bands, jazz and older artists and thinner for recent pop stars, whose album pages are usually richer than their artist

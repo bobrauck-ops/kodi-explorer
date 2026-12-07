@@ -3,7 +3,7 @@
 // Relies on globals from index.html (view, esc, toast, pushTrail, card) and graph.js (GRAPH, dedupe, short),
 // and homeTabsHtml() from home.js.
 
-const MUSIC = { spotify: null };
+const MUSIC = { spotify: null, current: null };
 const MB_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const CAA = 'https://coverartarchive.org/release-group/';
 
@@ -126,9 +126,16 @@ async function loadAlbumFocus(id) {
   const main = (rg['artist-credit'] || [])[0];
   const more = main ? (await artistAlbums(main.artist.id)).filter((x) => x.id !== id) : [];
   const yr = (rg['first-release-date'] || '').slice(0, 4);
+  const albumCredit = creditName(rg['artist-credit']);
+  const media = r ? (r.media || []) : [];
+  const trackList = media.flatMap((m, mi) => (m.tracks || []).map((t) => ({
+    disc: media.length > 1 ? mi + 1 : 0, number: t.position, title: t.title, length: t.length || 0,
+    by: creditName(t['artist-credit']) !== albumCredit ? creditName(t['artist-credit']) : '',
+  })));
+  trackList.forEach((t, i) => { t.n = i + 1; });   // position on the whole album, for Spotify
   const genres = (rg.genres || []).sort((x, y) => (y.count || 0) - (x.count || 0)).slice(0, 2).map((x) => x.name);
   return {
-    type: 'album', id, title: rg.title, music: true, img: CAA + id + '/front-500', year: +yr || 0,
+    type: 'album', id, title: rg.title, music: true, img: CAA + id + '/front-500', year: +yr || 0, tracks: trackList,
     artistName: creditName(rg['artist-credit']),
     spotifyId: spotifyIdFrom(r && r.relations, 'album') || spotifyIdFrom(rg.relations, 'album'),
     sub: [creditName(rg['artist-credit']), yr, tracks.length ? tracks.length + ' tracks' : '', ...genres].filter(Boolean).join(' · '),
@@ -150,29 +157,82 @@ async function loadMusicFocus(type, id) {
 }
 
 // ---------- playing ----------
-async function playOnSpotify() {
-  const f = GRAPH.current;
+// The artist or album on screen (graph or list view). Set whenever one is drawn.
+// trackIndex (0-based) plays that song and lets the rest of the album carry on after it.
+async function playOnSpotify(trackIndex) {
+  const f = MUSIC.current;
   if (!f || !f.music) return;
+  const t = Number.isInteger(trackIndex) && f.tracks ? f.tracks[trackIndex] : null;
   const st = await spotifyStatus(true);
   if (!st.configured) return toast('Add spotifyClientId to config.json first (see the README).', 6000);
   if (!st.connected) return spotifyLogin();
-  toast('Starting ' + (f.type === 'album' ? '“' + f.title + '”' : f.title) + ' on Spotify…', 20000);
+  toast('Starting ' + (t ? '“' + t.title + '”' : f.type === 'album' ? '“' + f.title + '”' : f.title) + ' on Spotify…', 20000);
   try {
     const r = await fetch('/spotify/play', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: f.type, spotifyId: f.spotifyId, title: f.title, artist: f.artistName, year: f.year }),
+      body: JSON.stringify({ kind: t ? 'track' : f.type, spotifyId: f.spotifyId, title: f.title, artist: f.artistName, year: f.year,
+        ...(t ? { track: t.title, trackNumber: t.n } : {}) }),
     });
     const j = await r.json();
     if (j.login) { MUSIC.spotify = null; return spotifyLogin(); }
     if (!r.ok) return toast(j.error || 'Spotify did not start playing.', 7000);
-    const m = j.match;
-    toast(m.sure ? `Playing on ${j.device}.` : `⚠ Not an exact match: playing “${m.name}”${m.artist ? ' by ' + m.artist : ''}${m.year ? ' (' + m.year + ')' : ''} on ${j.device}.`, m.sure ? 4000 : 9000);
+    const m = j.match, tr = j.track;
+    const warn = [];
+    if (!m.sure) warn.push(`album is “${m.name}”${m.artist ? ' by ' + m.artist : ''}${m.year ? ' (' + m.year + ')' : ''}`);
+    if (tr && !tr.sure) warn.push(`song is “${tr.name}”`);
+    toast(warn.length ? `⚠ Not an exact match: ${warn.join(', ')}. Playing on ${j.device}.` : `Playing ${tr ? '“' + tr.name + '” ' : ''}on ${j.device}.`, warn.length ? 9000 : 4000);
+    markPlaying(t ? trackIndex : -1);
   } catch (e) { toast('Failed: ' + e.message, 6000); }
+}
+function markPlaying(i) {
+  document.querySelectorAll('.trk.on').forEach((el) => el.classList.remove('on'));
+  const el = document.getElementById('trk-' + i);
+  if (el) el.classList.add('on');
+}
+
+// ---------- tracklist (album pages, both views) ----------
+const mmss = (ms) => { if (!ms) return ''; const sec = Math.round(ms / 1000); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+function tracksHtml(f) {
+  if (!f.tracks || !f.tracks.length) return '';
+  let disc = -1, rows = '';
+  f.tracks.forEach((t, i) => {
+    if (t.disc && t.disc !== disc) { disc = t.disc; rows += `<div class="trdisc">Disc ${t.disc}</div>`; }
+    rows += `<div class="trk" id="trk-${i}" onclick="playOnSpotify(${i})" title="Play from this song">
+      <button class="trp" aria-label="Play ${esc(t.title)}">▶</button><span class="trn">${esc(t.number)}</span>
+      <span class="trt">${esc(t.title)}${t.by ? `<small>${esc(t.by)}</small>` : ''}</span><span class="trl">${mmss(t.length)}</span></div>`;
+  });
+  const total = f.tracks.reduce((s, t) => s + (t.length || 0), 0);
+  return `<h3 id="tracks">Tracks <small class="trsum">${f.tracks.length} songs${total ? ' · ' + Math.round(total / 60000) + ' min' : ''} · click a song to play the album from there</small></h3><div class="tracks">${rows}</div>`;
 }
 
 function musicGraphButtons(f) {
+  MUSIC.current = f;
   const mbUrl = 'https://musicbrainz.org/' + (f.type === 'album' ? 'release-group' : 'artist') + '/' + f.id;
-  return `<button class="play spotify" onclick="playOnSpotify()">▶ Play on Spotify</button><a class="srcl" href="${mbUrl}" target="_blank" rel="noopener">MusicBrainz ↗</a>`;
+  const toTracks = f.tracks && f.tracks.length ? `<button class="alt" onclick="document.getElementById('tracks').scrollIntoView({behavior:'smooth'})">♫ Tracks</button>` : '';
+  return `<button class="play spotify" onclick="playOnSpotify()">▶ Play on Spotify</button>${toTracks}<a class="srcl" href="${mbUrl}" target="_blank" rel="noopener">MusicBrainz ↗</a>`;
+}
+
+// ---------- list view of an artist or album (#/artist/<id>, #/album/<id>) ----------
+// The same connections as the graph, as rows of cards. Album covers that are missing fall back to the title.
+function musicCard(n) {
+  const fallback = `<div class="noimg mart">${esc(n.label)}</div>`;
+  const pic = n.img ? `<img loading="lazy" class="sq" src="${esc(n.img)}" alt="" onerror="this.outerHTML=this.dataset.f" data-f="${esc(fallback)}">` : fallback;
+  return `<div class="card" onclick="location.hash='${n.href.replace('#/g/', '#/')}'">${pic}<div class="t">${esc(n.label)}</div><div class="s">${esc(n.sub || '')}</div></div>`;
+}
+
+async function showMusicList(type, id) {
+  const f = await loadFocus(type, id);        // shared with the graph view, and cached
+  MUSIC.current = f;
+  pushTrail(type + id, f.title);
+  const round = type === 'artist';
+  const img = f.img ? `<img class="${round ? 'round' : 'sq'}" src="${esc(f.img)}" alt="" onerror="this.remove()">` : '';
+  const mbUrl = 'https://musicbrainz.org/' + (type === 'album' ? 'release-group' : 'artist') + '/' + id;
+  const sections = f.groups.filter((g) => g.items.length).map((g) =>
+    `<h3>${esc(g.label)} <small class="trsum">${g.items.length}</small></h3><div class="grid mgrid">${g.items.map(musicCard).join('')}</div>`).join('');
+  view.innerHTML = `<div class="hero mhero">${img}<div><h2>${esc(f.title)}</h2><div class="meta">${esc(f.sub)}</div>
+      ${f.overview ? `<div class="overview">${esc(f.overview)}</div>` : ''}
+      <button class="play spotify" onclick="playOnSpotify()">▶ Play on Spotify</button><a class="srcl" href="${mbUrl}" target="_blank" rel="noopener">MusicBrainz ↗</a></div></div>
+    ${tracksHtml(f)}${sections}${musicCredit}`;
 }
 
 // ---------- the Music tab ----------
