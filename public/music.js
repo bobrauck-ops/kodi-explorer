@@ -249,15 +249,53 @@ async function paintSpotifyStatus() {
     : '<button class="shuffle" onclick="spotifyLogin()">Connect Spotify</button>';
 }
 
-const STARTERS = ['Radiohead', 'Miles Davis', 'Fleetwood Mac', 'Kendrick Lamar', 'Joni Mitchell', 'Daft Punk', 'The Beatles', 'Talking Heads'];
+// ---------- home: 30 random acclaimed albums ----------
+// The pool (public/data/music-home.json) is every winner and nominee of the big album awards, built by
+// scripts/build-music-home.js. A new pick avoids albums already shown this session until the pool runs out.
+const MUSIC_HOME = { pool: null, picks: null, seen: new Set(), count: 30 };
+
+async function loadMusicPool() {
+  if (!MUSIC_HOME.pool) {
+    const r = await fetch('data/music-home.json');
+    if (!r.ok) throw new Error('The album list has not been built yet (run node scripts/build-music-home.js).');
+    MUSIC_HOME.pool = (await r.json()).albums || [];
+  }
+  return MUSIC_HOME.pool;
+}
+function pickAlbums() {
+  const pool = MUSIC_HOME.pool;
+  let left = pool.filter((a) => !MUSIC_HOME.seen.has(a.id));
+  if (left.length < MUSIC_HOME.count) { MUSIC_HOME.seen.clear(); left = pool.slice(); }
+  for (let i = left.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [left[i], left[j]] = [left[j], left[i]]; }
+  MUSIC_HOME.picks = left.slice(0, MUSIC_HOME.count);
+  MUSIC_HOME.picks.forEach((a) => MUSIC_HOME.seen.add(a.id));
+}
+function musicHomeCards() {
+  return MUSIC_HOME.picks.map((a, i) => {
+    const n = { label: a.title, img: CAA + a.id + '/front-250', href: '#/g/album/' + a.id, sub: a.artist + (a.year ? ' · ' + a.year : '') };
+    return musicCard(n).replace('class="card"', `class="card" title="${esc(a.awards.join('\n'))}" style="animation-delay:${Math.min(i * 18, 360)}ms"`)
+      .replace('<div class="s">', `<div class="s">${a.winner ? '🏆 ' : ''}`);
+  }).join('');
+}
+function newMusicSelection() {
+  if (!MUSIC_HOME.pool) return;
+  pickAlbums();
+  const g = document.getElementById('homegrid');
+  if (g) g.innerHTML = musicHomeCards();
+}
 
 async function showMusic(sub, arg) {
   if (sub === 'search' && arg) return showMusicSearch(arg);
   pushTrail('music', 'Music');
-  view.innerHTML = musicHead('Find an artist, then click through band members, collaborators, producers and albums. Press Play on Spotify to listen.') +
-    `<h3>Try one of these</h3><div class="row">${STARTERS.map((n) => chip('#/music/search/' + encodeURIComponent(n), n)).join('')}</div>` + musicCredit;
+  view.innerHTML = musicHead('A random selection of acclaimed albums: winners (🏆) and nominees of the Grammy Album of the Year, the Grammy album awards for rap, rock, alternative, R&B, pop and country, and the Mercury Prize. Click one to see who made it and play it, or search for an artist.')
+    .replace('<div id="spst"></div>', '<div class="mhbtns"><div id="spst"></div><button class="shuffle" onclick="newMusicSelection()">↻ New selection</button></div>') +
+    `<div id="homegrid" class="grid homegrid mgrid"><p class="msg">Picking albums…</p></div>` + musicCredit;
   paintSpotifyStatus();
-  const q = document.getElementById('mq'); if (q) q.focus();
+  try { await loadMusicPool(); }
+  catch (e) { const g = document.getElementById('homegrid'); if (g) g.innerHTML = `<p class="msg">${esc(e.message)}</p>`; return; }
+  if (!MUSIC_HOME.picks) pickAlbums();            // keep the same selection when you come back
+  const g = document.getElementById('homegrid');
+  if (g) g.innerHTML = musicHomeCards();
 }
 
 async function showMusicSearch(q) {

@@ -41,7 +41,13 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
   `Best_Supporting_Actor` > `supportingactor.txt`, `Best_Supporting_Actress` > `supportingactress.txt`). Check the change
   with `git diff` before building. Best Picture and Best Director are still edited by hand.
 - **Play on Kodi** appears on movie pages.
-- **Music** (fourth home tab, prototype): search for an artist or band, then click through their **members**, the bands
+- **Music** (fourth home tab, prototype): the tab opens with **30 random acclaimed albums** (🏆 = winner), drawn from
+  every winner and nominee of the Grammy Album of the Year, the Grammy album awards for rap, rock, alternative, R&B,
+  pop vocal and country, and the Mercury Prize (about 1,570 albums, mostly from the 1990s on). **New selection** draws
+  another 30 without repeats. Covers can take a few seconds to appear the first time. The list is stored in
+  `public/data/music-home.json`; to update it (for example after the next Grammys) run
+  `node scripts/build-music-home.js` (the first run took about an hour; later runs only look up new albums).
+  Or search for an artist or band, then click through their **members**, the bands
   they were **part of**, **related acts**, musicians they **played with**, **family & teachers** and their **albums**. An
   album shows who it **features**, who **produced** and **wrote** it, the **musicians** on it and **more by** the same
   artist, plus the **tracklist**: click a song to play the album from that song. The **List view / Graph view** button in
