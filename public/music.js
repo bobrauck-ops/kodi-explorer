@@ -40,11 +40,15 @@ const albumNode = (rg, sub) => ({
   sub: sub !== undefined ? sub : (rg['first-release-date'] || '').slice(0, 4),
 });
 
-// An artist's albums: studio albums first-to-last; if they have none (a composer, a DJ), everything.
+// An artist's albums: studio albums and soundtracks (Purple Rain) first-to-last; if they have none, everything.
+// We ask only for official albums: busy artists have hundreds of singles and bootlegs, which used to crowd
+// real albums out of the first page of 100.
+const ALBUM_KINDS = new Set(['Soundtrack']);
 async function artistAlbums(id) {
-  const d = await mb('release-group', { artist: id, limit: 100 });
+  let d = await mb('release-group', { artist: id, type: 'album', 'release-group-status': 'website-default', limit: 100 });
+  if (!(d['release-groups'] || []).length) d = await mb('release-group', { artist: id, limit: 100 });   // a DJ with only singles and EPs
   const all = (d['release-groups'] || []).filter((g) => g['first-release-date']);
-  const studio = all.filter((g) => g['primary-type'] === 'Album' && !(g['secondary-types'] || []).length);
+  const studio = all.filter((g) => g['primary-type'] === 'Album' && (g['secondary-types'] || []).every((t) => ALBUM_KINDS.has(t)));
   return (studio.length ? studio : all).sort((a, b) => a['first-release-date'].localeCompare(b['first-release-date']));
 }
 
@@ -114,13 +118,13 @@ async function loadAlbumFocus(id) {
     const rec = t.recording || {};
     for (const rel of rec.relations || []) {
       if (rel.artist && rel.type === 'producer') add(producers, rel.artist, 'producer');
-      else if (rel.artist && (rel.type === 'instrument' || rel.type === 'vocal') && !mainIds.has(rel.artist.id)) add(musicians, rel.artist, (rel.attributes || [])[0] || rel.type);
+      else if (rel.artist && (rel.type === 'instrument' || rel.type === 'vocal' || rel.type === 'performer') && !mainIds.has(rel.artist.id)) add(musicians, rel.artist, (rel.attributes || [])[0] || rel.type);
       else if (rel.work) for (const wr of rel.work.relations || []) if (wr.artist && ['composer', 'lyricist', 'writer'].includes(wr.type)) add(writers, wr.artist, wr.type);
     }
   }
   for (const rel of (r && r.relations) || []) {
     if (rel.artist && rel.type === 'producer') add(producers, rel.artist, 'producer');
-    else if (rel.artist && (rel.type === 'instrument' || rel.type === 'vocal') && !mainIds.has(rel.artist.id)) add(musicians, rel.artist, (rel.attributes || [])[0] || rel.type);
+    else if (rel.artist && (rel.type === 'instrument' || rel.type === 'vocal' || rel.type === 'performer') && !mainIds.has(rel.artist.id)) add(musicians, rel.artist, (rel.attributes || [])[0] || rel.type);
   }
   const nodes = (map, sub) => [...map.values()].sort((a, b) => b.n - a.n).map((e) => artistNode(e.artist, sub(e)));
   const tracksSub = (e) => e.n + (e.n === 1 ? ' track' : ' tracks');
