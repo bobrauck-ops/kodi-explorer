@@ -106,6 +106,7 @@
   .mhero .srcl { margin-left:14px; }
   .mhbtns { display:flex; gap:12px; align-items:center; }
   .mgrid .card img.sq { aspect-ratio:1; } .mgrid .noimg { aspect-ratio:1; }
+  .mgrid .card .t { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .trsum { color:var(--dim); font-weight:400; font-size:13px; text-transform:none; letter-spacing:0; }
   .tracks { max-width:900px; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-bottom:8px; }
   .trk { display:flex; align-items:center; gap:12px; padding:7px 14px; border-top:1px solid var(--line); cursor:pointer; }
@@ -115,6 +116,22 @@
   .trn { color:var(--dim); width:26px; text-align:right; font-size:13px; flex:none; }
   .trt { flex:1; } .trt small { display:block; color:var(--dim); font-size:12px; }
   .trl { color:var(--dim); font-size:13px; font-variant-numeric:tabular-nums; }
+  #np { position:fixed; left:0; right:0; bottom:0; z-index:8; display:none; align-items:center; gap:16px; padding:10px 20px; background:#0d0f14; border-top:1px solid var(--line); box-shadow:0 -6px 18px rgba(0,0,0,.35); }
+  body.has-np #np { display:flex; } body.has-np { padding-bottom:86px; } body.has-np #toast { bottom:100px; }
+  #np img, #np .npimg { width:56px; height:56px; border-radius:6px; object-fit:cover; background:var(--panel); flex:none; }
+  .npinfo { width:26%; min-width:140px; overflow:hidden; } .nptitle { font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .npsub { color:var(--dim); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .npsub a { color:var(--dim); text-decoration:none; } .npsub a:hover { color:#1ed760; }
+  .npmid { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; max-width:640px; margin:0 auto; }
+  .npbtns { display:flex; gap:10px; align-items:center; }
+  .npbtns button { background:none; border:0; color:var(--text); font-size:18px; cursor:pointer; padding:4px 8px; } .npbtns button:hover { color:#1ed760; }
+  .npbtns .npmain { background:#1ed760; color:#06210f; width:38px; height:38px; border-radius:50%; font-size:14px; padding:0; } .npbtns .npmain:hover { color:#06210f; filter:brightness(1.1); }
+  .npprog { display:flex; align-items:center; gap:10px; width:100%; color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums; }
+  .npbar { flex:1; height:6px; background:var(--line); border-radius:3px; cursor:pointer; position:relative; } .npbar:hover { height:8px; }
+  .npbar::before { content:''; position:absolute; left:0; right:0; top:-8px; bottom:-8px; }   /* easier to hit */
+  #npfill { height:100%; background:#1ed760; border-radius:3px; }
+  .npright { width:22%; min-width:140px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; color:var(--dim); font-size:12px; }
+  .npvol { display:flex; align-items:center; gap:6px; } .npvol input { width:110px; accent-color:#1ed760; }
+  .npdev { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
   .trdisc { padding:8px 14px; color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.06em; background:var(--panel); border-top:1px solid var(--line); }
 </style>
 </head>
@@ -134,6 +151,7 @@
 <script src="tv.js"></script>
 <script src="lists.js"></script>
 <script src="music.js"></script>
+<script src="nowplaying.js" defer></script>
 <script src="home.js"></script>
 <script>
 const IMG = 'https://image.tmdb.org/t/p/';

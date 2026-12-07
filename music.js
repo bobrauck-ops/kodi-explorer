@@ -9,6 +9,8 @@
 //     GET  /spotify/artist?id=...     -> { image } artist photo for the centre of the graph
 //     POST /spotify/play {kind:'album'|'artist', spotifyId?, title, artist, year?} -> plays it in the Spotify app
 //          kind:'track' also needs {track, trackNumber}: plays the album starting from that song
+//     GET  /spotify/now               -> what is playing now (for the now-playing bar), or { connected:false }
+//     POST /spotify/control {action:'play'|'pause'|'next'|'previous'|'seek'|'volume', value?}
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -268,6 +270,50 @@ module.exports = function music(cfg, root, port) {
     }
   }
 
+  // ---- the now-playing bar ----
+  async function nowPlaying(req, res) {
+    if (!(token && token.refresh_token)) return json(res, 200, { connected: false });
+    try {
+      const p = await api('GET', '/me/player');
+      const it = p && p.item;
+      if (!it) return json(res, 200, { connected: true, active: !!p, device: p && p.device ? p.device.name : '' });
+      const imgs = (it.album && it.album.images) || [];
+      json(res, 200, {
+        connected: true, active: true, playing: !!p.is_playing,
+        track: it.name, artist: (it.artists || it.show && [it.show] || []).map((a) => a.name).join(', '),
+        album: it.album ? it.album.name : '', image: (imgs[imgs.length - 1] || imgs[0] || {}).url || '',
+        progress: p.progress_ms || 0, duration: it.duration_ms || 0,
+        device: p.device ? p.device.name : '', volume: p.device ? p.device.volume_percent : null,
+        canVolume: p.device ? p.device.supports_volume !== false : false,
+      });
+    } catch (e) {
+      if (e.code === 'NOAUTH') return json(res, 200, { connected: false });
+      json(res, 502, { error: e.message });
+    }
+  }
+
+  async function control(req, res) {
+    let body = '';
+    for await (const c of req) body += c;
+    let p;
+    try { p = JSON.parse(body || '{}'); } catch (e) { return json(res, 400, { error: 'Bad request' }); }
+    const v = Math.round(Number(p.value));
+    try {
+      if (p.action === 'pause') await api('PUT', '/me/player/pause');
+      else if (p.action === 'play') await api('PUT', '/me/player/play');        // carry on where it was paused
+      else if (p.action === 'next') await api('POST', '/me/player/next');
+      else if (p.action === 'previous') await api('POST', '/me/player/previous');
+      else if (p.action === 'seek' && Number.isFinite(v) && v >= 0) await api('PUT', '/me/player/seek?position_ms=' + v);
+      else if (p.action === 'volume' && Number.isFinite(v) && v >= 0 && v <= 100) await api('PUT', '/me/player/volume?volume_percent=' + v);
+      else return json(res, 400, { error: 'Unknown action' });
+      json(res, 200, { ok: true });
+    } catch (e) {
+      if (e.code === 'NOAUTH') return json(res, 401, { error: 'Not connected to Spotify', login: true });
+      if (e.reason === 'NO_ACTIVE_DEVICE' || e.status === 404) return json(res, 409, { error: 'Nothing is playing on Spotify right now.' });
+      json(res, 502, { error: 'Spotify: ' + e.message });
+    }
+  }
+
   const artistImages = new Map();
   async function artistImage(req, res, url) {
     const id = url.searchParams.get('id') || '';
@@ -292,6 +338,8 @@ module.exports = function music(cfg, root, port) {
     if (req.method === 'GET' && p === '/spotify/callback') { callback(req, res, url); return true; }
     if (req.method === 'GET' && p === '/spotify/artist') { artistImage(req, res, url); return true; }
     if (req.method === 'POST' && p === '/spotify/play') { play(req, res); return true; }
+    if (req.method === 'GET' && p === '/spotify/now') { nowPlaying(req, res); return true; }
+    if (req.method === 'POST' && p === '/spotify/control') { control(req, res); return true; }
     return false;
   };
 };

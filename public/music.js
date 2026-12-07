@@ -182,6 +182,7 @@ async function playOnSpotify(trackIndex) {
     if (tr && !tr.sure) warn.push(`song is “${tr.name}”`);
     toast(warn.length ? `⚠ Not an exact match: ${warn.join(', ')}. Playing on ${j.device}.` : `Playing ${tr ? '“' + tr.name + '” ' : ''}on ${j.device}.`, warn.length ? 9000 : 4000);
     markPlaying(t ? trackIndex : -1);
+    setTimeout(npRefresh, 800);   // show it in the now-playing bar
   } catch (e) { toast('Failed: ' + e.message, 6000); }
 }
 function markPlaying(i) {

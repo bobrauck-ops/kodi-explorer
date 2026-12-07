@@ -53,6 +53,9 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
   artist, plus the **tracklist**: click a song to play the album from that song. The **List view / Graph view** button in
   the header switches between the graph and a page of cards, as for films. **Play on Spotify** plays the artist or album in the Spotify app (it opens Spotify on this Mac if no Spotify
   player is running). If Spotify's copy is not an exact match (a different edition, say) a ⚠ message says what is playing.
+  While something is playing on Spotify (however it was started), a **now-playing bar** sits at the bottom of every
+  page: the song, artist and album, ⏮ / pause-play / ⏭, a progress bar you can click to jump, volume, and which device
+  it is playing on. It checks Spotify every 5 seconds while the Kodi Explorer tab is visible.
   Music data comes from [MusicBrainz](https://musicbrainz.org), a volunteer-edited open database: it is thorough for
   bands, jazz and older artists and thinner for recent pop stars, whose album pages are usually richer than their artist
   page. MusicBrainz allows one request per second and is sometimes busy, so a page you have not opened before can take a
