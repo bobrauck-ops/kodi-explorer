@@ -47,6 +47,14 @@
   .tvplay { display:inline-flex; flex-wrap:wrap; align-items:center; gap:8px; } .tvplay button.play { margin:0; } .tvnone { color:var(--dim); font-size:14px; }
   .tvplay select { background:var(--chip); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:14px; }
   .gbar .tvplay { white-space:nowrap; }
+  .lcw { display:contents; } .checkonly .lcw:not(.check) { display:none; }
+  .lbar { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin:0 0 14px; font-size:14px; color:var(--dim); } .lbar label { cursor:pointer; }
+  a.srcl { color:var(--dim); font-size:13px; margin-left:8px; } a.srcl:hover { color:var(--accent); }
+  .lchips { margin:0 0 12px; } .chip.on { border-color:var(--accent); color:var(--accent); }
+  .yh { margin:22px 0 10px; } .yh small { color:var(--dim); font-weight:400; font-size:13px; }
+  .hubgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+  .hub { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; cursor:pointer; }
+  .hub:hover { border-color:var(--accent); } .hub h3 { margin:0 0 6px; font-size:17px; text-transform:none; letter-spacing:0; color:var(--text); } .hub p { margin:0 0 10px; color:var(--dim); font-size:14px; } .hub span { font-size:13px; color:var(--accent); }
   #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--accent); padding:10px 16px; border-radius:8px; display:none; z-index:9; }
   #alt { color:var(--dim); text-decoration:none; font-size:13px; border:1px solid var(--line); border-radius:999px; padding:5px 12px; white-space:nowrap; }
   #alt:hover { color:var(--accent); border-color:var(--accent); }
@@ -106,6 +114,7 @@
 <script src="graph.js"></script>
 <script src="details.js"></script>
 <script src="tv.js"></script>
+<script src="lists.js"></script>
 <script src="home.js"></script>
 <script>
 const IMG = 'https://image.tmdb.org/t/p/';
@@ -248,6 +257,7 @@ async function route() {
     else if (parts[0] === 'company') await showCompany(parts[1]);
     else if (parts[0] === 'year') await showYear(parts[1]);
     else if (parts[0] === 'genre') await showGenre(parts[1], decodeURIComponent(parts[2] || 'Genre'));
+    else if (parts[0] === 'lists') await showLists(parts[1], parts[2]);
     else if (parts[0] === 'tv') await showTv(parts[1]);
     else if (parts[0] === 'network') await showNetwork(parts[1]);
     else if (parts[0] === 'tvyear') await showTvYear(parts[1]);

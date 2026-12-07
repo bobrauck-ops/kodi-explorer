@@ -18,7 +18,7 @@ const PORT = cfg.listenPort || 3000;
 // Listen on this computer only. Anything else on the same Wi-Fi could otherwise use your TMDB key and press Play in Kodi.
 const HOST = cfg.listenHost || '127.0.0.1';
 const PUBLIC = path.join(__dirname, 'public');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 function tmdbHeaders() {
   // A v4 "Read Access Token" is a long JWT; a v3 API key is 32 chars.

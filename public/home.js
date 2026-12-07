@@ -70,10 +70,7 @@ async function showHome() {
   const token = ++HOME.token, kind = HOME.kind, rules = HOME_RULES[kind];
   view.innerHTML = `<div class="homehead">
       <div><h2>Start exploring</h2>
-        <div class="hometabs" role="tablist">
-          <button role="tab" id="tab-movie" class="${kind === 'movie' ? 'on' : ''}" aria-selected="${kind === 'movie'}" onclick="setHomeKind('movie')">Movies</button>
-          <button role="tab" id="tab-tv" class="${kind === 'tv' ? 'on' : ''}" aria-selected="${kind === 'tv'}" onclick="setHomeKind('tv')">TV shows</button>
-        </div>
+        ${homeTabsHtml(kind)}
         <p class="homesub">A random selection of highly rated ${rules.noun} (rated ${HOME_RULES.minRating} or higher by at least ${rules.minVotes.toLocaleString('en-US')} people). Click one to see its cast, ${kind === 'tv' ? 'creator, network' : 'director, studio'} and more.</p></div>
       <button class="shuffle" id="shuffle" onclick="shuffleHome()">↻ New selection</button>
     </div>
@@ -91,11 +88,18 @@ async function showHome() {
   paintHomeGrid();
 }
 
+// The tab bar is shared by the home page and the Lists & Awards pages. `active` is 'movie', 'tv' or 'lists'.
+function homeTabsHtml(active) {
+  const t = (id, label, act) => `<button role="tab" id="tab-${id}" class="${active === id ? 'on' : ''}" aria-selected="${active === id}" onclick="${act}">${label}</button>`;
+  return `<div class="hometabs" role="tablist">${t('movie', 'Movies', "setHomeKind('movie')")}${t('tv', 'TV shows', "setHomeKind('tv')")}${t('lists', 'Lists &amp; Awards', "location.hash='#/lists'")}</div>`;
+}
+
 function setHomeKind(kind) {
-  if (HOME.busy || kind === HOME.kind) return;
+  if (HOME.busy) return;
+  if (kind === HOME.kind && onHomePage()) return;
   HOME.kind = kind;
   try { localStorage.setItem('homeKind', kind); } catch (e) { /* storage unavailable */ }
-  showHome();
+  if (onHomePage()) showHome(); else location.hash = '';   // coming from another page: go home (the router redraws it)
 }
 
 async function shuffleHome() {

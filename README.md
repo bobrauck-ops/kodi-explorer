@@ -26,6 +26,16 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
   **New selection** draws another 30 (avoiding films already shown that session). Going back or
   clicking the logo keeps the current selection. To make the picks more or less famous, change
   `HOME_RULES` at the top of `public/home.js`.
+- **Lists & Awards** (third home tab, prototype): browse **AFI's 100 Years...100 Movies** (2007 edition), the
+  **Academy Award for Best Picture**, **Best Director** and **Best Actor** (every winner and nominee, by year; filter
+  by decade or show winners only). Film pages open the film graph; director and actor cards open that person's graph.
+  The lists are stored in `public/data/lists.json`; each film is matched to TMDB in your browser the first
+  time you open a list (a few seconds, then cached). For people, the app finds the film first and then the
+  person in that film's credits, because names are not unique. A match that is not certain (different year,
+  different spelling, or found only by a name search) shows **⚠ TMDB: name** so you can check it; one with no match
+  links to a search instead. **Show only matches to double-check** hides the sure matches and **Re-match all** clears
+  the cache. The list text comes from Wikipedia (CC BY-SA). To update it (for example after the next Oscars), edit
+  the files in `data-src/` and run `node scripts/build-lists.js`.
 - **Play on Kodi** appears on movie pages.
 - **Details & trailer** (next to Play, in both views) opens a panel with the trailer and the
   movie's tagline, overview, release date, runtime, US rating, score, language, countries,

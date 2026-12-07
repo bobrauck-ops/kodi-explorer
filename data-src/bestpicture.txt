@@ -1,0 +1,98 @@
+1927/28|1|Wings;7th Heaven;The Racket
+1928/29|2|The Broadway Melody;Alibi;The Hollywood Revue;In Old Arizona;The Patriot
+1929/30|3|All Quiet on the Western Front;The Big House;Disraeli;The Divorcee;The Love Parade
+1930/31|4|Cimarron;East Lynne;The Front Page;Skippy;Trader Horn
+1931/32|5|Grand Hotel;Arrowsmith;Bad Girl;The Champ;Five Star Final;One Hour with You;Shanghai Express;The Smiling Lieutenant
+1932/33|6|Cavalcade;42nd Street;A Farewell to Arms;I Am a Fugitive from a Chain Gang;Lady for a Day;Little Women;The Private Life of Henry VIII;She Done Him Wrong;Smilin' Through;State Fair
+1934|7|It Happened One Night;The Barretts of Wimpole Street;Cleopatra;Flirtation Walk;The Gay Divorcee;Here Comes the Navy;The House of Rothschild;Imitation of Life;One Night of Love;The Thin Man;Viva Villa!;The White Parade
+1935|8|Mutiny on the Bounty;Alice Adams;Broadway Melody of 1936;Captain Blood;David Copperfield;The Informer;The Lives of a Bengal Lancer;A Midsummer Night's Dream;Les Misérables;Naughty Marietta;Ruggles of Red Gap;Top Hat
+1936|9|The Great Ziegfeld;Anthony Adverse;Dodsworth;Libeled Lady;Mr. Deeds Goes to Town;Romeo and Juliet;San Francisco;The Story of Louis Pasteur;A Tale of Two Cities;Three Smart Girls
+1937|10|The Life of Emile Zola;The Awful Truth;Captains Courageous;Dead End;The Good Earth;In Old Chicago;Lost Horizon;One Hundred Men and a Girl;Stage Door;A Star Is Born
+1938|11|You Can't Take It with You;The Adventures of Robin Hood;Alexander's Ragtime Band;Boys Town;The Citadel;Four Daughters;Grand Illusion;Jezebel;Pygmalion;Test Pilot
+1939|12|Gone with the Wind;Dark Victory;Goodbye, Mr. Chips;Love Affair;Mr. Smith Goes to Washington;Ninotchka;Of Mice and Men;Stagecoach;The Wizard of Oz;Wuthering Heights
+1940|13|Rebecca;All This, and Heaven Too;Foreign Correspondent;The Grapes of Wrath;The Great Dictator;Kitty Foyle;The Letter;The Long Voyage Home;Our Town;The Philadelphia Story
+1941|14|How Green Was My Valley;Blossoms in the Dust;Citizen Kane;Here Comes Mr. Jordan;Hold Back the Dawn;The Little Foxes;The Maltese Falcon;One Foot in Heaven;Sergeant York;Suspicion
+1942|15|Mrs. Miniver;49th Parallel;Kings Row;The Magnificent Ambersons;The Pied Piper;The Pride of the Yankees;Random Harvest;The Talk of the Town;Wake Island;Yankee Doodle Dandy
+1943|16|Casablanca;For Whom the Bell Tolls;Heaven Can Wait;The Human Comedy;In Which We Serve;Madame Curie;The More the Merrier;The Ox-Bow Incident;The Song of Bernadette;Watch on the Rhine
+1944|17|Going My Way;Double Indemnity;Gaslight;Since You Went Away;Wilson
+1945|18|The Lost Weekend;Anchors Aweigh;The Bells of St. Mary's;Mildred Pierce;Spellbound
+1946|19|The Best Years of Our Lives;Henry V;It's a Wonderful Life;The Razor's Edge;The Yearling
+1947|20|Gentleman's Agreement;The Bishop's Wife;Crossfire;Great Expectations;Miracle on 34th Street
+1948|21|Hamlet;Johnny Belinda;The Red Shoes;The Snake Pit;The Treasure of the Sierra Madre
+1949|22|All the King's Men;Battleground;The Heiress;A Letter to Three Wives;Twelve O'Clock High
+1950|23|All About Eve;Born Yesterday;Father of the Bride;King Solomon's Mines;Sunset Boulevard
+1951|24|An American in Paris;Decision Before Dawn;A Place in the Sun;Quo Vadis;A Streetcar Named Desire
+1952|25|The Greatest Show on Earth;High Noon;Ivanhoe;Moulin Rouge;The Quiet Man
+1953|26|From Here to Eternity;Julius Caesar;The Robe;Roman Holiday;Shane
+1954|27|On the Waterfront;The Caine Mutiny;The Country Girl;Seven Brides for Seven Brothers;Three Coins in the Fountain
+1955|28|Marty;Love Is a Many-Splendored Thing;Mister Roberts;Picnic;The Rose Tattoo
+1956|29|Around the World in 80 Days;Friendly Persuasion;Giant;The King and I;The Ten Commandments
+1957|30|The Bridge on the River Kwai;12 Angry Men;Peyton Place;Sayonara;Witness for the Prosecution
+1958|31|Gigi;Auntie Mame;Cat on a Hot Tin Roof;The Defiant Ones;Separate Tables
+1959|32|Ben-Hur;Anatomy of a Murder;The Diary of Anne Frank;The Nun's Story;Room at the Top
+1960|33|The Apartment;The Alamo;Elmer Gantry;Sons and Lovers;The Sundowners
+1961|34|West Side Story;Fanny;The Guns of Navarone;The Hustler;Judgment at Nuremberg
+1962|35|Lawrence of Arabia;The Longest Day;The Music Man;Mutiny on the Bounty;To Kill a Mockingbird
+1963|36|Tom Jones;America America;Cleopatra;How the West Was Won;Lilies of the Field
+1964|37|My Fair Lady;Becket;Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb;Mary Poppins;Zorba the Greek
+1965|38|The Sound of Music;Darling;Doctor Zhivago;Ship of Fools;A Thousand Clowns
+1966|39|A Man for All Seasons;Alfie;The Russians Are Coming, the Russians Are Coming;The Sand Pebbles;Who's Afraid of Virginia Woolf?
+1967|40|In the Heat of the Night;Bonnie and Clyde;Doctor Dolittle;The Graduate;Guess Who's Coming to Dinner
+1968|41|Oliver!;Funny Girl;The Lion in Winter;Rachel, Rachel;Romeo and Juliet
+1969|42|Midnight Cowboy;Anne of the Thousand Days;Butch Cassidy and the Sundance Kid;Hello, Dolly!;Z
+1970|43|Patton;Airport;Five Easy Pieces;Love Story;M*A*S*H
+1971|44|The French Connection;A Clockwork Orange;Fiddler on the Roof;The Last Picture Show;Nicholas and Alexandra
+1972|45|The Godfather;Cabaret;Deliverance;The Emigrants;Sounder
+1973|46|The Sting;American Graffiti;Cries and Whispers;The Exorcist;A Touch of Class
+1974|47|The Godfather Part II;Chinatown;The Conversation;Lenny;The Towering Inferno
+1975|48|One Flew Over the Cuckoo's Nest;Barry Lyndon;Dog Day Afternoon;Jaws;Nashville
+1976|49|Rocky;All the President's Men;Bound for Glory;Network;Taxi Driver
+1977|50|Annie Hall;The Goodbye Girl;Julia;Star Wars;The Turning Point
+1978|51|The Deer Hunter;Coming Home;Heaven Can Wait;Midnight Express;An Unmarried Woman
+1979|52|Kramer vs. Kramer;All That Jazz;Apocalypse Now;Breaking Away;Norma Rae
+1980|53|Ordinary People;Coal Miner's Daughter;The Elephant Man;Raging Bull;Tess
+1981|54|Chariots of Fire;Atlantic City;On Golden Pond;Raiders of the Lost Ark;Reds
+1982|55|Gandhi;E.T. the Extra-Terrestrial;Missing;Tootsie;The Verdict
+1983|56|Terms of Endearment;The Big Chill;The Dresser;The Right Stuff;Tender Mercies
+1984|57|Amadeus;The Killing Fields;A Passage to India;Places in the Heart;A Soldier's Story
+1985|58|Out of Africa;The Color Purple;Kiss of the Spider Woman;Prizzi's Honor;Witness
+1986|59|Platoon;Children of a Lesser God;Hannah and Her Sisters;The Mission;A Room with a View
+1987|60|The Last Emperor;Broadcast News;Fatal Attraction;Hope and Glory;Moonstruck
+1988|61|Rain Man;The Accidental Tourist;Dangerous Liaisons;Mississippi Burning;Working Girl
+1989|62|Driving Miss Daisy;Born on the Fourth of July;Dead Poets Society;Field of Dreams;My Left Foot
+1990|63|Dances with Wolves;Awakenings;Ghost;The Godfather Part III;Goodfellas
+1991|64|The Silence of the Lambs;Beauty and the Beast;Bugsy;JFK;The Prince of Tides
+1992|65|Unforgiven;The Crying Game;A Few Good Men;Howards End;Scent of a Woman
+1993|66|Schindler's List;The Fugitive;In the Name of the Father;The Piano;The Remains of the Day
+1994|67|Forrest Gump;Four Weddings and a Funeral;Pulp Fiction;Quiz Show;The Shawshank Redemption
+1995|68|Braveheart;Apollo 13;Babe;Il Postino: The Postman;Sense and Sensibility
+1996|69|The English Patient;Fargo;Jerry Maguire;Secrets & Lies;Shine
+1997|70|Titanic;As Good as It Gets;The Full Monty;Good Will Hunting;L.A. Confidential
+1998|71|Shakespeare in Love;Elizabeth;Life Is Beautiful;Saving Private Ryan;The Thin Red Line
+1999|72|American Beauty;The Cider House Rules;The Green Mile;The Insider;The Sixth Sense
+2000|73|Gladiator;Chocolat;Crouching Tiger, Hidden Dragon;Erin Brockovich;Traffic
+2001|74|A Beautiful Mind;Gosford Park;In the Bedroom;The Lord of the Rings: The Fellowship of the Ring;Moulin Rouge!
+2002|75|Chicago;Gangs of New York;The Hours;The Lord of the Rings: The Two Towers;The Pianist
+2003|76|The Lord of the Rings: The Return of the King;Lost in Translation;Master and Commander: The Far Side of the World;Mystic River;Seabiscuit
+2004|77|Million Dollar Baby;The Aviator;Finding Neverland;Ray;Sideways
+2005|78|Crash;Brokeback Mountain;Capote;Good Night, and Good Luck;Munich
+2006|79|The Departed;Babel;Letters from Iwo Jima;Little Miss Sunshine;The Queen
+2007|80|No Country for Old Men;Atonement;Juno;Michael Clayton;There Will Be Blood
+2008|81|Slumdog Millionaire;The Curious Case of Benjamin Button;Frost/Nixon;Milk;The Reader
+2009|82|The Hurt Locker;Avatar;The Blind Side;District 9;An Education;Inglourious Basterds;Precious;A Serious Man;Up;Up in the Air
+2010|83|The King's Speech;Black Swan;The Fighter;Inception;The Kids Are All Right;127 Hours;The Social Network;Toy Story 3;True Grit;Winter's Bone
+2011|84|The Artist;The Descendants;Extremely Loud & Incredibly Close;The Help;Hugo;Midnight in Paris;Moneyball;The Tree of Life;War Horse
+2012|85|Argo;Amour;Beasts of the Southern Wild;Django Unchained;Life of Pi;Lincoln;Les Misérables;Silver Linings Playbook;Zero Dark Thirty
+2013|86|12 Years a Slave;American Hustle;Captain Phillips;Dallas Buyers Club;Gravity;Her;Nebraska;Philomena;The Wolf of Wall Street
+2014|87|Birdman or (The Unexpected Virtue of Ignorance);American Sniper;Boyhood;The Grand Budapest Hotel;The Imitation Game;Selma;The Theory of Everything;Whiplash
+2015|88|Spotlight;The Big Short;Bridge of Spies;Brooklyn;Mad Max: Fury Road;The Martian;The Revenant;Room
+2016|89|Moonlight;Arrival;Fences;Hacksaw Ridge;Hell or High Water;Hidden Figures;La La Land;Lion;Manchester by the Sea
+2017|90|The Shape of Water;Call Me by Your Name;Darkest Hour;Dunkirk;Get Out;Lady Bird;Phantom Thread;The Post;Three Billboards Outside Ebbing, Missouri
+2018|91|Green Book;Black Panther;BlacKkKlansman;Bohemian Rhapsody;The Favourite;Roma;A Star Is Born;Vice
+2019|92|Parasite;Ford v Ferrari;The Irishman;Jojo Rabbit;Joker;Little Women;Marriage Story;1917;Once Upon a Time in Hollywood
+2020|93|Nomadland;The Father;Judas and the Black Messiah;Mank;Minari;Promising Young Woman;Sound of Metal;The Trial of the Chicago 7
+2021|94|CODA;Belfast;Don't Look Up;Drive My Car;Dune;King Richard;Licorice Pizza;Nightmare Alley;The Power of the Dog;West Side Story
+2022|95|Everything Everywhere All at Once;All Quiet on the Western Front;Avatar: The Way of Water;The Banshees of Inisherin;Elvis;The Fabelmans;Tár;Top Gun: Maverick;Triangle of Sadness;Women Talking
+2023|96|Oppenheimer;American Fiction;Anatomy of a Fall;Barbie;The Holdovers;Killers of the Flower Moon;Maestro;Past Lives;Poor Things;The Zone of Interest
+2024|97|Anora;The Brutalist;A Complete Unknown;Conclave;Dune: Part Two;Emilia Pérez;I'm Still Here;Nickel Boys;The Substance;Wicked
+2025|98|One Battle After Another;Bugonia;F1;Frankenstein;Hamnet;Marty Supreme;The Secret Agent;Sentimental Value;Sinners;Train Dreams

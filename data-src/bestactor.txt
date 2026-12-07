@@ -1,0 +1,98 @@
+1|Emil Jannings - The Last Command;Richard Barthelmess - The Noose;Charlie Chaplin - The Circus
+2|Warner Baxter - In Old Arizona;George Bancroft - Thunderbolt;Chester Morris - Alibi;Paul Muni - The Valiant;Lewis Stone - The Patriot
+3|George Arliss - Disraeli;Wallace Beery - The Big House;Maurice Chevalier - The Love Parade;Ronald Colman - Condemned;Lawrence Tibbett - The Rogue Song
+4|Lionel Barrymore - A Free Soul;Jackie Cooper - Skippy;Richard Dix - Cimarron;Fredric March - The Royal Family of Broadway;Adolphe Menjou - The Front Page
+5|Wallace Beery - The Champ;Fredric March - Dr. Jekyll and Mr. Hyde;Alfred Lunt - The Guardsman
+6|Charles Laughton - The Private Life of Henry VIII;Leslie Howard - Berkeley Square;Paul Muni - I Am a Fugitive from a Chain Gang
+7|Clark Gable - It Happened One Night;Frank Morgan - The Affairs of Cellini;William Powell - The Thin Man
+8|Victor McLaglen - The Informer;Clark Gable - Mutiny on the Bounty;Charles Laughton - Mutiny on the Bounty;Paul Muni - Black Fury;Franchot Tone - Mutiny on the Bounty
+9|Paul Muni - The Story of Louis Pasteur;Gary Cooper - Mr. Deeds Goes to Town;Walter Huston - Dodsworth;William Powell - My Man Godfrey;Spencer Tracy - San Francisco
+10|Spencer Tracy - Captains Courageous;Charles Boyer - Conquest;Fredric March - A Star Is Born;Robert Montgomery - Night Must Fall;Paul Muni - The Life of Emile Zola
+11|Spencer Tracy - Boys Town;Charles Boyer - Algiers;James Cagney - Angels with Dirty Faces;Robert Donat - The Citadel;Leslie Howard - Pygmalion
+12|Robert Donat - Goodbye, Mr. Chips;Clark Gable - Gone with the Wind;Laurence Olivier - Wuthering Heights;Mickey Rooney - Babes in Arms;James Stewart - Mr. Smith Goes to Washington
+13|James Stewart - The Philadelphia Story;Charlie Chaplin - The Great Dictator;Henry Fonda - The Grapes of Wrath;Raymond Massey - Abe Lincoln in Illinois;Laurence Olivier - Rebecca
+14|Gary Cooper - Sergeant York;Cary Grant - Penny Serenade;Walter Huston - The Devil and Daniel Webster;Robert Montgomery - Here Comes Mr. Jordan;Orson Welles - Citizen Kane
+15|James Cagney - Yankee Doodle Dandy;Ronald Colman - Random Harvest;Gary Cooper - The Pride of the Yankees;Walter Pidgeon - Mrs. Miniver;Monty Woolley - The Pied Piper
+16|Paul Lukas - Watch on the Rhine;Humphrey Bogart - Casablanca;Gary Cooper - For Whom the Bell Tolls;Walter Pidgeon - Madame Curie;Mickey Rooney - The Human Comedy
+17|Bing Crosby - Going My Way;Charles Boyer - Gaslight;Barry Fitzgerald - Going My Way;Cary Grant - None but the Lonely Heart;Alexander Knox - Wilson
+18|Ray Milland - The Lost Weekend;Bing Crosby - The Bells of St. Mary's;Gene Kelly - Anchors Aweigh;Gregory Peck - The Keys of the Kingdom;Cornel Wilde - A Song to Remember
+19|Fredric March - The Best Years of Our Lives;Laurence Olivier - Henry V;Larry Parks - The Jolson Story;Gregory Peck - The Yearling;James Stewart - It's a Wonderful Life
+20|Ronald Colman - A Double Life;John Garfield - Body and Soul;Gregory Peck - Gentleman's Agreement;William Powell - Life with Father;Michael Redgrave - Mourning Becomes Electra
+21|Laurence Olivier - Hamlet;Lew Ayres - Johnny Belinda;Montgomery Clift - The Search;Dan Dailey - When My Baby Smiles at Me;Clifton Webb - Sitting Pretty
+22|Broderick Crawford - All the King's Men;Kirk Douglas - Champion;Gregory Peck - Twelve O'Clock High;Richard Todd - The Hasty Heart;John Wayne - Sands of Iwo Jima
+23|José Ferrer - Cyrano de Bergerac;Louis Calhern - The Magnificent Yankee;William Holden - Sunset Boulevard;James Stewart - Harvey;Spencer Tracy - Father of the Bride
+24|Humphrey Bogart - The African Queen;Marlon Brando - A Streetcar Named Desire;Montgomery Clift - A Place in the Sun;Arthur Kennedy - Bright Victory;Fredric March - Death of a Salesman
+25|Gary Cooper - High Noon;Marlon Brando - Viva Zapata!;Kirk Douglas - The Bad and the Beautiful;José Ferrer - Moulin Rouge;Alec Guinness - The Lavender Hill Mob
+26|William Holden - Stalag 17;Marlon Brando - Julius Caesar;Richard Burton - The Robe;Montgomery Clift - From Here to Eternity;Burt Lancaster - From Here to Eternity
+27|Marlon Brando - On the Waterfront;Humphrey Bogart - The Caine Mutiny;Bing Crosby - The Country Girl;James Mason - A Star Is Born;Dan O'Herlihy - Robinson Crusoe
+28|Ernest Borgnine - Marty;James Cagney - Love Me or Leave Me;James Dean - East of Eden;Frank Sinatra - The Man with the Golden Arm;Spencer Tracy - Bad Day at Black Rock
+29|Yul Brynner - The King and I;James Dean - Giant;Kirk Douglas - Lust for Life;Rock Hudson - Giant;Laurence Olivier - Richard III
+30|Alec Guinness - The Bridge on the River Kwai;Marlon Brando - Sayonara;Anthony Franciosa - A Hatful of Rain;Charles Laughton - Witness for the Prosecution;Anthony Quinn - Wild Is the Wind
+31|David Niven - Separate Tables;Tony Curtis - The Defiant Ones;Paul Newman - Cat on a Hot Tin Roof;Sidney Poitier - The Defiant Ones;Spencer Tracy - The Old Man and the Sea
+32|Charlton Heston - Ben-Hur;Laurence Harvey - Room at the Top;Jack Lemmon - Some Like It Hot;Paul Muni - The Last Angry Man;James Stewart - Anatomy of a Murder
+33|Burt Lancaster - Elmer Gantry;Trevor Howard - Sons and Lovers;Jack Lemmon - The Apartment;Laurence Olivier - The Entertainer;Spencer Tracy - Inherit the Wind
+34|Maximilian Schell - Judgment at Nuremberg;Charles Boyer - Fanny;Paul Newman - The Hustler;Spencer Tracy - Judgment at Nuremberg;Stuart Whitman - The Mark
+35|Gregory Peck - To Kill a Mockingbird;Burt Lancaster - Birdman of Alcatraz;Jack Lemmon - Days of Wine and Roses;Marcello Mastroianni - Divorce Italian Style;Peter O'Toole - Lawrence of Arabia
+36|Sidney Poitier - Lilies of the Field;Albert Finney - Tom Jones;Richard Harris - This Sporting Life;Rex Harrison - Cleopatra;Paul Newman - Hud
+37|Rex Harrison - My Fair Lady;Richard Burton - Becket;Peter O'Toole - Becket;Anthony Quinn - Zorba the Greek;Peter Sellers - Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb
+38|Lee Marvin - Cat Ballou;Richard Burton - The Spy Who Came in from the Cold;Laurence Olivier - Othello;Rod Steiger - The Pawnbroker;Oskar Werner - Ship of Fools
+39|Paul Scofield - A Man for All Seasons;Alan Arkin - The Russians Are Coming, the Russians Are Coming;Richard Burton - Who's Afraid of Virginia Woolf?;Michael Caine - Alfie;Steve McQueen - The Sand Pebbles
+40|Rod Steiger - In the Heat of the Night;Warren Beatty - Bonnie and Clyde;Dustin Hoffman - The Graduate;Paul Newman - Cool Hand Luke;Spencer Tracy - Guess Who's Coming to Dinner
+41|Cliff Robertson - Charly;Alan Arkin - The Heart Is a Lonely Hunter;Alan Bates - The Fixer;Ron Moody - Oliver!;Peter O'Toole - The Lion in Winter
+42|John Wayne - True Grit;Richard Burton - Anne of the Thousand Days;Dustin Hoffman - Midnight Cowboy;Peter O'Toole - Goodbye, Mr. Chips;Jon Voight - Midnight Cowboy
+43|George C. Scott - Patton;Melvyn Douglas - I Never Sang for My Father;James Earl Jones - The Great White Hope;Jack Nicholson - Five Easy Pieces;Ryan O'Neal - Love Story
+44|Gene Hackman - The French Connection;Peter Finch - Sunday Bloody Sunday;Walter Matthau - Kotch;George C. Scott - The Hospital;Topol - Fiddler on the Roof
+45|Marlon Brando - The Godfather;Michael Caine - Sleuth;Laurence Olivier - Sleuth;Peter O'Toole - The Ruling Class;Paul Winfield - Sounder
+46|Jack Lemmon - Save the Tiger;Marlon Brando - Last Tango in Paris;Jack Nicholson - The Last Detail;Al Pacino - Serpico;Robert Redford - The Sting
+47|Art Carney - Harry and Tonto;Albert Finney - Murder on the Orient Express;Dustin Hoffman - Lenny;Jack Nicholson - Chinatown;Al Pacino - The Godfather Part II
+48|Jack Nicholson - One Flew Over the Cuckoo's Nest;Walter Matthau - The Sunshine Boys;Al Pacino - Dog Day Afternoon;Maximilian Schell - The Man in the Glass Booth;James Whitmore - Give 'em Hell, Harry!
+49|Peter Finch - Network;Robert De Niro - Taxi Driver;Giancarlo Giannini - Seven Beauties;William Holden - Network;Sylvester Stallone - Rocky
+50|Richard Dreyfuss - The Goodbye Girl;Woody Allen - Annie Hall;Richard Burton - Equus;Marcello Mastroianni - A Special Day;John Travolta - Saturday Night Fever
+51|Jon Voight - Coming Home;Warren Beatty - Heaven Can Wait;Gary Busey - The Buddy Holly Story;Robert De Niro - The Deer Hunter;Laurence Olivier - The Boys from Brazil
+52|Dustin Hoffman - Kramer vs. Kramer;Jack Lemmon - The China Syndrome;Al Pacino - ...And Justice for All;Roy Scheider - All That Jazz;Peter Sellers - Being There
+53|Robert De Niro - Raging Bull;Robert Duvall - The Great Santini;John Hurt - The Elephant Man;Jack Lemmon - Tribute;Peter O'Toole - The Stunt Man
+54|Henry Fonda - On Golden Pond;Warren Beatty - Reds;Burt Lancaster - Atlantic City;Dudley Moore - Arthur;Paul Newman - Absence of Malice
+55|Ben Kingsley - Gandhi;Dustin Hoffman - Tootsie;Jack Lemmon - Missing;Paul Newman - The Verdict;Peter O'Toole - My Favorite Year
+56|Robert Duvall - Tender Mercies;Michael Caine - Educating Rita;Tom Conti - Reuben, Reuben;Tom Courtenay - The Dresser;Albert Finney - The Dresser
+57|F. Murray Abraham - Amadeus;Jeff Bridges - Starman;Albert Finney - Under the Volcano;Tom Hulce - Amadeus;Sam Waterston - The Killing Fields
+58|William Hurt - Kiss of the Spider Woman;Harrison Ford - Witness;James Garner - Murphy's Romance;Jack Nicholson - Prizzi's Honor;Jon Voight - Runaway Train
+59|Paul Newman - The Color of Money;Dexter Gordon - Round Midnight;Bob Hoskins - Mona Lisa;William Hurt - Children of a Lesser God;James Woods - Salvador
+60|Michael Douglas - Wall Street;William Hurt - Broadcast News;Marcello Mastroianni - Dark Eyes;Jack Nicholson - Ironweed;Robin Williams - Good Morning, Vietnam
+61|Dustin Hoffman - Rain Man;Gene Hackman - Mississippi Burning;Tom Hanks - Big;Edward James Olmos - Stand and Deliver;Max von Sydow - Pelle the Conqueror
+62|Daniel Day-Lewis - My Left Foot;Kenneth Branagh - Henry V;Tom Cruise - Born on the Fourth of July;Morgan Freeman - Driving Miss Daisy;Robin Williams - Dead Poets Society
+63|Jeremy Irons - Reversal of Fortune;Kevin Costner - Dances with Wolves;Robert De Niro - Awakenings;Gérard Depardieu - Cyrano de Bergerac;Richard Harris - The Field
+64|Anthony Hopkins - The Silence of the Lambs;Warren Beatty - Bugsy;Robert De Niro - Cape Fear;Nick Nolte - The Prince of Tides;Robin Williams - The Fisher King
+65|Al Pacino - Scent of a Woman;Robert Downey Jr. - Chaplin;Clint Eastwood - Unforgiven;Stephen Rea - The Crying Game;Denzel Washington - Malcolm X
+66|Tom Hanks - Philadelphia;Daniel Day-Lewis - In the Name of the Father;Laurence Fishburne - What's Love Got to Do with It;Anthony Hopkins - The Remains of the Day;Liam Neeson - Schindler's List
+67|Tom Hanks - Forrest Gump;Morgan Freeman - The Shawshank Redemption;Nigel Hawthorne - The Madness of King George;Paul Newman - Nobody's Fool;John Travolta - Pulp Fiction
+68|Nicolas Cage - Leaving Las Vegas;Richard Dreyfuss - Mr. Holland's Opus;Anthony Hopkins - Nixon;Sean Penn - Dead Man Walking;Massimo Troisi - Il Postino: The Postman
+69|Geoffrey Rush - Shine;Tom Cruise - Jerry Maguire;Ralph Fiennes - The English Patient;Woody Harrelson - The People vs. Larry Flynt;Billy Bob Thornton - Sling Blade
+70|Jack Nicholson - As Good as It Gets;Matt Damon - Good Will Hunting;Robert Duvall - The Apostle;Peter Fonda - Ulee's Gold;Dustin Hoffman - Wag the Dog
+71|Roberto Benigni - Life Is Beautiful;Tom Hanks - Saving Private Ryan;Ian McKellen - Gods and Monsters;Nick Nolte - Affliction;Edward Norton - American History X
+72|Kevin Spacey - American Beauty;Russell Crowe - The Insider;Richard Farnsworth - The Straight Story;Sean Penn - Sweet and Lowdown;Denzel Washington - The Hurricane
+73|Russell Crowe - Gladiator;Javier Bardem - Before Night Falls;Tom Hanks - Cast Away;Ed Harris - Pollock;Geoffrey Rush - Quills
+74|Denzel Washington - Training Day;Russell Crowe - A Beautiful Mind;Sean Penn - I Am Sam;Will Smith - Ali;Tom Wilkinson - In the Bedroom
+75|Adrien Brody - The Pianist;Nicolas Cage - Adaptation;Michael Caine - The Quiet American;Daniel Day-Lewis - Gangs of New York;Jack Nicholson - About Schmidt
+76|Sean Penn - Mystic River;Johnny Depp - Pirates of the Caribbean: The Curse of the Black Pearl;Ben Kingsley - House of Sand and Fog;Jude Law - Cold Mountain;Bill Murray - Lost in Translation
+77|Jamie Foxx - Ray;Don Cheadle - Hotel Rwanda;Johnny Depp - Finding Neverland;Leonardo DiCaprio - The Aviator;Clint Eastwood - Million Dollar Baby
+78|Philip Seymour Hoffman - Capote;Terrence Howard - Hustle & Flow;Heath Ledger - Brokeback Mountain;Joaquin Phoenix - Walk the Line;David Strathairn - Good Night, and Good Luck.
+79|Forest Whitaker - The Last King of Scotland;Leonardo DiCaprio - Blood Diamond;Ryan Gosling - Half Nelson;Peter O'Toole - Venus;Will Smith - The Pursuit of Happyness
+80|Daniel Day-Lewis - There Will Be Blood;George Clooney - Michael Clayton;Johnny Depp - Sweeney Todd: The Demon Barber of Fleet Street;Tommy Lee Jones - In the Valley of Elah;Viggo Mortensen - Eastern Promises
+81|Sean Penn - Milk;Richard Jenkins - The Visitor;Frank Langella - Frost/Nixon;Brad Pitt - The Curious Case of Benjamin Button;Mickey Rourke - The Wrestler
+82|Jeff Bridges - Crazy Heart;George Clooney - Up in the Air;Colin Firth - A Single Man;Morgan Freeman - Invictus;Jeremy Renner - The Hurt Locker
+83|Colin Firth - The King's Speech;Javier Bardem - Biutiful;Jeff Bridges - True Grit;Jesse Eisenberg - The Social Network;James Franco - 127 Hours
+84|Jean Dujardin - The Artist;Demián Bichir - A Better Life;George Clooney - The Descendants;Gary Oldman - Tinker Tailor Soldier Spy;Brad Pitt - Moneyball
+85|Daniel Day-Lewis - Lincoln;Bradley Cooper - Silver Linings Playbook;Hugh Jackman - Les Misérables;Joaquin Phoenix - The Master;Denzel Washington - Flight
+86|Matthew McConaughey - Dallas Buyers Club;Christian Bale - American Hustle;Bruce Dern - Nebraska;Leonardo DiCaprio - The Wolf of Wall Street;Chiwetel Ejiofor - 12 Years a Slave
+87|Eddie Redmayne - The Theory of Everything;Steve Carell - Foxcatcher;Bradley Cooper - American Sniper;Benedict Cumberbatch - The Imitation Game;Michael Keaton - Birdman or (The Unexpected Virtue of Ignorance)
+88|Leonardo DiCaprio - The Revenant;Bryan Cranston - Trumbo;Matt Damon - The Martian;Michael Fassbender - Steve Jobs;Eddie Redmayne - The Danish Girl
+89|Casey Affleck - Manchester by the Sea;Andrew Garfield - Hacksaw Ridge;Ryan Gosling - La La Land;Viggo Mortensen - Captain Fantastic;Denzel Washington - Fences
+90|Gary Oldman - Darkest Hour;Timothée Chalamet - Call Me by Your Name;Daniel Day-Lewis - Phantom Thread;Daniel Kaluuya - Get Out;Denzel Washington - Roman J. Israel, Esq.
+91|Rami Malek - Bohemian Rhapsody;Christian Bale - Vice;Bradley Cooper - A Star Is Born;Willem Dafoe - At Eternity's Gate;Viggo Mortensen - Green Book
+92|Joaquin Phoenix - Joker;Antonio Banderas - Pain and Glory;Leonardo DiCaprio - Once Upon a Time in Hollywood;Adam Driver - Marriage Story;Jonathan Pryce - The Two Popes
+93|Anthony Hopkins - The Father;Riz Ahmed - Sound of Metal;Chadwick Boseman - Ma Rainey's Black Bottom;Gary Oldman - Mank;Steven Yeun - Minari
+94|Will Smith - King Richard;Javier Bardem - Being the Ricardos;Benedict Cumberbatch - The Power of the Dog;Andrew Garfield - Tick, Tick... Boom!;Denzel Washington - The Tragedy of Macbeth
+95|Brendan Fraser - The Whale;Austin Butler - Elvis;Colin Farrell - The Banshees of Inisherin;Paul Mescal - Aftersun;Bill Nighy - Living
+96|Cillian Murphy - Oppenheimer;Bradley Cooper - Maestro;Colman Domingo - Rustin;Paul Giamatti - The Holdovers;Jeffrey Wright - American Fiction
+97|Adrien Brody - The Brutalist;Timothée Chalamet - A Complete Unknown;Colman Domingo - Sing Sing;Ralph Fiennes - Conclave;Sebastian Stan - The Apprentice
+98|Michael B. Jordan - Sinners;Timothée Chalamet - Marty Supreme;Leonardo DiCaprio - One Battle After Another;Ethan Hawke - Blue Moon;Wagner Moura - The Secret Agent
