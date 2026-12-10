@@ -25,8 +25,10 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
 - Click **+N more** to expand a group (for example the rest of the cast).
 - **TV shows:** search finds shows as well as films. A show's graph has its creator, cast, network, first-aired
   year and genres (click a network, year or genre to see more shows). Actors and creators also list their TV
-  work (talk shows and news programmes are left out). Pick a **season and episode** next to Play, then
-  **Play on Kodi**. The Details panel has the show's trailer.
+  work (talk shows and news programmes are left out). Pick a **season and episode** (listed by name) next to
+  Play, then **Play on Kodi**. Below the graph and on the list page, **Episodes** lists every episode of a season;
+  click one to read its synopsis (kept closed until you ask, so nothing is given away) and play it. The Details
+  panel has the show's trailer.
 - **Home page:** use the **Movies / TV shows** tabs. Opening the app shows 30 random films rated 7.5 or higher by at least 1,000 people.
   Click a poster to explore it. The selection is new every time the app is opened or reloaded, and
   **New selection** draws another 30 (avoiding films already shown that session). Going back or

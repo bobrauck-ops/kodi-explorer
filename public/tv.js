@@ -12,8 +12,9 @@ function tvPlayHtml(prefix, id, title, seasons) {
   if (!first) return `<span class="tvnone">No episodes listed yet.</span>`;
   const seasonOpts = list.map((s) => `<option value="${s.n}"${s.n === first.n ? ' selected' : ''}>${s.n === 0 ? 'Specials' : 'Season ' + s.n}</option>`).join('');
   const t = JSON.stringify(title).replace(/"/g, '&quot;');
+  setTimeout(() => nameEpisodes(prefix, id, first.n), 0);   // the names arrive a moment later
   return `<span class="tvplay"><select id="${prefix}-s" aria-label="Season" onchange="tvSeasonChanged('${prefix}', ${id})">${seasonOpts}</select>
-    <select id="${prefix}-e" aria-label="Episode">${episodeOpts(first.count)}</select>
+    <select id="${prefix}-e" aria-label="Episode" onchange="tvEpisodeChanged('${prefix}', ${id})">${episodeOpts(first.count)}</select>
     <button class="play" onclick="playTv('${prefix}', ${id}, ${t})">▶ Play on Kodi</button></span>`;
 }
 const episodeOpts = (n) => Array.from({ length: n }, (_, i) => `<option value="${i + 1}">Episode ${i + 1}</option>`).join('');
@@ -22,6 +23,100 @@ function tvSeasonChanged(prefix, id) {
   const s = document.getElementById(prefix + '-s'), e = document.getElementById(prefix + '-e');
   const season = (TVSEASONS[prefix + id] || []).find((x) => x.n === +s.value);
   if (season && e) e.innerHTML = episodeOpts(season.count);
+  if (season) nameEpisodes(prefix, id, season.n);
+  tvEpisodeChanged(prefix, id);
+}
+
+// Picking an episode in the drop-downs opens its synopsis in the Episodes list on the page, if there is one.
+function tvEpisodeChanged(prefix, id) {
+  const s = document.getElementById(prefix + '-s'), e = document.getElementById(prefix + '-e');
+  if (s && e && document.getElementById('eplist')) showSeason(id, +s.value, +e.value);
+}
+
+// ---------- episodes: names and synopses from TMDB, one request per season, kept for the session ----------
+const TVEP = { seasons: {}, state: {} };   // seasons: "<showId>/<n>" -> Promise<episodes>; state: showId -> { season, open }
+function loadSeason(id, n) {
+  const k = id + '/' + n;
+  if (!TVEP.seasons[k]) {
+    TVEP.seasons[k] = tmdb('/tv/' + id + '/season/' + n).then((d) => d.episodes || []);
+    TVEP.seasons[k].catch(() => delete TVEP.seasons[k]);   // try again next time
+  }
+  return TVEP.seasons[k];
+}
+const epLabel = (ep) => 'E' + ep.episode_number + (ep.name && !/^Episode \d+$/i.test(ep.name) ? ' · ' + ep.name : '');
+
+// Put the episode names into an episode drop-down ("E3 · The One with the Thumb"), keeping the choice.
+async function nameEpisodes(prefix, id, n) {
+  let eps;
+  try { eps = await loadSeason(id, n); } catch (e) { return; }   // keep "Episode 3"
+  const s = document.getElementById(prefix + '-s'), e = document.getElementById(prefix + '-e');
+  if (!s || !e || +s.value !== n) return;   // gone, or another season chosen meanwhile
+  for (const o of e.options) {
+    const ep = eps.find((x) => x.episode_number === +o.value);
+    if (ep) { o.textContent = epLabel(ep); o.title = ep.name || ''; }
+  }
+}
+
+// The Episodes section, below a show's graph and on its list page: a season picker, then one row per episode.
+// A row opens to show the synopsis (hidden until asked for: it can give the plot away) and a Play button.
+function tvEpisodesHtml(id, title, seasons) {
+  const list = (seasons || []).filter((s) => s.episode_count > 0);
+  if (!list.length) return '';
+  const st = TVEP.state[id] || (TVEP.state[id] = { season: (list.find((s) => s.season_number >= 1) || list[0]).season_number, open: 0 });
+  TVEP.title = title;
+  setTimeout(() => showSeason(id, st.season, st.open), 0);
+  const tabs = list.map((s) => `<button class="eptab" data-n="${s.season_number}" onclick="showSeason(${id}, ${s.season_number})">${s.season_number === 0 ? 'Specials' : 'Season ' + s.season_number}</button>`).join('');
+  return `<h3 id="episodes">Episodes <small class="trsum">click an episode for its synopsis</small></h3>
+    <div class="eptabs">${tabs}</div><div id="eplist" class="tracks"><p class="msg">Loading episodes…</p></div>`;
+}
+
+async function showSeason(id, n, open = 0) {
+  const st = TVEP.state[id] || (TVEP.state[id] = {});
+  st.season = n; st.open = open;
+  document.querySelectorAll('.eptab').forEach((b) => b.classList.toggle('on', +b.dataset.n === n));
+  const box = document.getElementById('eplist');
+  if (!box) return;
+  let eps;
+  try { eps = await loadSeason(id, n); }
+  catch (e) { box.innerHTML = `<p class="msg">Could not load the episodes: ${esc(e.message)}</p>`; return; }
+  if (st.season !== n || !document.getElementById('eplist')) return;   // another season was clicked meanwhile
+  box.innerHTML = eps.length ? eps.map((ep) => {
+    const meta = [ep.air_date ? new Date(ep.air_date + 'T12:00').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '',
+      ep.runtime ? ep.runtime + ' min' : '', ep.vote_average ? '★ ' + ep.vote_average.toFixed(1) : ''].filter(Boolean).join(' · ');
+    return `<div class="ep${ep.episode_number === open ? ' open' : ''}" id="ep-${ep.episode_number}">
+      <div class="trk" onclick="toggleEpisode(${id}, ${n}, ${ep.episode_number})"><span class="trn">${ep.episode_number}</span>
+        <span class="trt">${esc(ep.name || 'Episode ' + ep.episode_number)}</span><span class="trl">${esc(meta)}</span></div>
+      <div class="epbody">${ep.still_path ? `<img loading="lazy" src="${IMG}w300${ep.still_path}" alt="">` : ''}
+        <div><p>${esc(ep.overview || 'No synopsis yet.')}</p>
+        <button class="play" onclick="playEpisode(${id}, ${n}, ${ep.episode_number})">▶ Play on Kodi</button></div></div></div>`;
+  }).join('') : '<p class="msg">No episodes listed for this season yet.</p>';
+  if (open) { const el = document.getElementById('ep-' + open); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+}
+
+// Opening an episode also sets the season and episode drop-downs above, so their Play button matches.
+function toggleEpisode(id, n, e) {
+  const el = document.getElementById('ep-' + e);
+  if (!el) return;
+  const opening = !el.classList.contains('open');
+  document.querySelectorAll('.ep.open').forEach((x) => x.classList.remove('open'));
+  el.classList.toggle('open', opening);
+  TVEP.state[id].open = opening ? e : 0;
+  if (!opening) return;
+  for (const prefix of ['g', 'l']) {
+    const s = document.getElementById(prefix + '-s'), sel = document.getElementById(prefix + '-e');
+    if (!s || !sel) continue;
+    if (+s.value !== n) {
+      s.value = n;
+      const season = (TVSEASONS[prefix + id] || []).find((x) => x.n === n);
+      if (season) sel.innerHTML = episodeOpts(season.count);
+      nameEpisodes(prefix, id, n);
+    }
+    sel.value = e;
+  }
+}
+
+function playEpisode(id, season, episode) {
+  playOnKodi(id, `${TVEP.title || ''} ${season === 0 ? 'Special' : 'S' + season} E${episode}`.trim(), { type: 'tv', season, episode });
 }
 
 function playTv(prefix, id, title) {
@@ -57,6 +152,7 @@ async function showTv(id) {
         <div class="tvrow">${tvPlayHtml('l', t.id, t.name, t.seasons)}<button class="alt" onclick="openDetails(${t.id}, 'tv')">ℹ Details &amp; trailer</button></div>
       </div>
     </div>
+    ${tvEpisodesHtml(t.id, t.name, t.seasons)}
     <h3>More like this</h3>
     <div class="grid">${((t.recommendations && t.recommendations.results) || []).slice(0, 12).map(tvCard).join('')}</div>`;
 }

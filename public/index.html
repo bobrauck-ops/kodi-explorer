@@ -47,6 +47,15 @@
   .tvplay { display:inline-flex; flex-wrap:wrap; align-items:center; gap:8px; } .tvplay button.play { margin:0; } .tvnone { color:var(--dim); font-size:14px; }
   .tvplay select { background:var(--chip); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-size:14px; }
   .gbar .tvplay { white-space:nowrap; }
+  .tvplay select#g-e, .tvplay select#l-e, .tvplay select#d-e { max-width:280px; text-overflow:ellipsis; }
+  .eptabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+  .eptab { background:var(--chip); color:var(--text); border:1px solid var(--line); border-radius:16px; padding:5px 12px; font-size:13px; cursor:pointer; }
+  .eptab:hover { border-color:var(--accent); } .eptab.on { background:var(--accent); color:#000; border-color:var(--accent); }
+  .ep .epbody { display:none; gap:14px; padding:4px 14px 14px 46px; align-items:flex-start; }
+  .ep > .trk { border-top:0; } .ep + .ep { border-top:1px solid var(--line); }
+  .ep.open .epbody { display:flex; } .ep.open > .trk { background:var(--panel); }
+  .epbody img { width:240px; max-width:40%; border-radius:6px; border:1px solid var(--line); }
+  .epbody p { margin:0 0 10px; line-height:1.5; font-size:14px; max-width:700px; } .epbody button.play { margin:0; }
   .lcw { display:contents; } .checkonly .lcw:not(.check) { display:none; }
   .lbar { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin:0 0 14px; font-size:14px; color:var(--dim); } .lbar label { cursor:pointer; }
   a.srcl { color:var(--dim); font-size:13px; margin-left:8px; } a.srcl:hover { color:var(--accent); }

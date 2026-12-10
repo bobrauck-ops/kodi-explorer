@@ -481,7 +481,7 @@ function renderGraphPage(opts) {
   view.innerHTML = `<div class="gbar">${play}<div class="overview">${esc(short(f.overview || '', 240))}</div>
       <div class="zoom"><button onclick="graphZoom(-1)" title="Smaller (−)">A−</button><span>${GRAPH.zoom === 'fit' ? 'Fit' : Math.round(z * 100) + '%'}</span><button onclick="graphZoom(1)" title="Larger (+)">A+</button>${GRAPH.zoom === 'fit' ? '' : '<button onclick="setZoom(\'fit\')" title="Fit to window">Fit</button>'}<button onclick="toggleMotion()" title="Animate moving between nodes">Motion: ${GRAPH.motion ? 'on' : 'off'}</button></div></div>
     <div class="gwrap" id="gwrap" style="--z:${z}">${svg}</div>
-    <div class="ghint">Click a node to re-centre on it. “+N more” expands a group. Use A− / A+ (or the + and − keys) to change the size.</div>${f.music ? tracksHtml(f) : ''}`;
+    <div class="ghint">Click a node to re-centre on it. “+N more” expands a group. Use A− / A+ (or the + and − keys) to change the size.</div>${f.music ? tracksHtml(f) : f.type === 'tv' ? tvEpisodesHtml(f.tmdbId, f.title, f.seasons) : ''}`;
   const w = document.getElementById('gwrap');
   if (w) w.scrollLeft = (w.scrollWidth - w.clientWidth) / 2;
   if (opts && opts.enter && w && motionOn()) {
