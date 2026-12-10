@@ -200,7 +200,7 @@ async function playOnSpotify(trackIndex) {
     const r = await fetch('/spotify/play', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ kind: t ? 'track' : f.type, spotifyId: f.spotifyId, title: f.title, artist: f.artistName, year: f.year,
-        ...(t ? { track: t.title, trackNumber: t.n } : {}) }),
+        ...(t ? { track: t.title, trackNumber: t.n, trackUri: f.trackUri || '' } : {}) }),
     });
     const j = await r.json();
     if (j.login) { MUSIC.spotify = null; return spotifyLogin(); }
@@ -263,11 +263,16 @@ async function showMusicList(type, id) {
       ${f.overview ? `<div class="overview">${esc(f.overview)}</div>` : ''}
       <button class="play spotify" onclick="playOnSpotify()">▶ Play on Spotify</button><a class="srcl" href="${mbUrl}" target="_blank" rel="noopener">MusicBrainz ↗</a></div></div>
     ${tracksHtml(f)}${sections}${musicCredit}`;
+  // Arrived from a song in the search results: mark that song and bring it into view.
+  const want = MUSIC.highlight && normQ(MUSIC.highlight);
+  MUSIC.highlight = null;
+  const i = want && f.tracks ? f.tracks.findIndex((t) => normQ(t.title) === want) : -1;
+  const row = i >= 0 && document.getElementById('trk-' + i);
+  if (row) { row.classList.add('pick'); setTimeout(() => row.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50); }
 }
 
 // ---------- the Music tab ----------
-const musicHead = (sub) => `<div class="homehead"><div><h2>Music</h2>${homeTabsHtml('music')}<p class="homesub">${sub}</p></div><div id="spst"></div></div>
-  <div class="msearch"><input id="mq" placeholder="Search for an artist or band…" autocomplete="off" onkeydown="if(event.key==='Enter'&&this.value.trim())location.hash='#/music/search/'+encodeURIComponent(this.value.trim())"></div>`;
+const musicHead = (sub) => `<div class="homehead"><div><h2>Music</h2>${homeTabsHtml('music')}<p class="homesub">${sub}</p></div><div id="spst"></div></div>`;
 const musicCredit = '<p class="dcredit">Music data from <a class="srcl" href="https://musicbrainz.org" target="_blank" rel="noopener">MusicBrainz</a> (CC0), cover art from the Cover Art Archive. Playback through Spotify.</p>';
 
 async function paintSpotifyStatus() {
@@ -315,9 +320,10 @@ function newMusicSelection() {
 }
 
 async function showMusic(sub, arg) {
-  if (sub === 'search' && arg) return showMusicSearch(arg);
+  // Old music-only search links (the now-playing bar uses one) go to the one search for everything.
+  if (sub === 'search' && arg) return location.replace('#/search/' + encodeURIComponent(arg));
   pushTrail('music', 'Music');
-  view.innerHTML = musicHead('A random selection of acclaimed albums: winners (🏆) and nominees of the Grammy Album of the Year, the Grammy album awards for rap, rock, alternative, R&B, pop and country, and the Mercury Prize. Click one to see who made it and play it, or search for an artist.')
+  view.innerHTML = musicHead('A random selection of acclaimed albums: winners (🏆) and nominees of the Grammy Album of the Year, the Grammy album awards for rap, rock, alternative, R&B, pop and country, and the Mercury Prize. Click one to see who made it and play it, or use the search bar above to find any artist, album or song.')
     .replace('<div id="spst"></div>', '<div class="mhbtns"><div id="spst"></div><button class="shuffle" onclick="newMusicSelection()">↻ New selection</button></div>') +
     `<div id="homegrid" class="grid homegrid mgrid"><p class="msg">Picking albums…</p></div>` + musicCredit;
   paintSpotifyStatus();
@@ -326,21 +332,6 @@ async function showMusic(sub, arg) {
   if (!MUSIC_HOME.picks) pickAlbums();            // keep the same selection when you come back
   const g = document.getElementById('homegrid');
   if (g) g.innerHTML = musicHomeCards();
-}
-
-async function showMusicSearch(q) {
-  pushTrail('msearch' + q, 'Music: ' + q);
-  view.innerHTML = musicHead('Artists matching “' + esc(q) + '”.') + '<p class="msg">Searching MusicBrainz…</p>';
-  paintSpotifyStatus();
-  const input = document.getElementById('mq'); if (input) input.value = q;
-  const d = await mb('artist', { query: q, limit: 24 });
-  const list = (d.artists || []).filter((a) => (a.score || 0) >= 60);
-  const cards = list.map((a) => {
-    const sub = [a.type, a.country || (a.area && a.area.name), yearsOf(a['life-span']), a.disambiguation].filter(Boolean).join(' · ');
-    return `<div class="card" onclick="location.hash='#/g/artist/${a.id}'"><div class="noimg mart" data-mbid="${a.id}">${esc(a.name)}</div><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>`;
-  }).join('');
-  view.querySelector('.msg').outerHTML = list.length ? `<div class="grid">${cards}</div>${musicCredit}` : '<p class="msg">No artists found.</p>';
-  addSearchPhotos();
 }
 
 // Photos arrive one by one after the results are shown; an artist without one keeps the name card.

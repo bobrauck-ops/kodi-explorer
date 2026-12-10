@@ -98,7 +98,6 @@
   .dl dt { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.05em; padding-top:2px; }
   .dl dd { margin:0; }
   .dcredit { color:var(--dim); font-size:12px; margin-top:16px; }
-  .msearch { margin:0 0 18px; } .msearch input { width:100%; max-width:520px; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:15px; }
   .noimg.mart { aspect-ratio:1; font-size:15px; color:#4dd8c0; padding:10px; }
   .card img.mart { aspect-ratio:1; }
   button.play.spotify { background:#1ed760; color:#06210f; }
@@ -111,6 +110,7 @@
   .trsum { color:var(--dim); font-weight:400; font-size:13px; text-transform:none; letter-spacing:0; }
   .tracks { max-width:900px; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin-bottom:8px; }
   .trk { display:flex; align-items:center; gap:12px; padding:7px 14px; border-top:1px solid var(--line); cursor:pointer; }
+  .trk.pick { outline:2px solid var(--accent); outline-offset:-2px; }
   .trk:first-child { border-top:0; } .trk:hover { background:var(--panel); } .trk.on { background:#173322; }
   .trp { background:none; border:1px solid var(--line); color:#1ed760; border-radius:50%; width:30px; height:30px; font-size:11px; cursor:pointer; flex:none; }
   .trk:hover .trp, .trk.on .trp { background:#1ed760; color:#06210f; border-color:#1ed760; }
@@ -133,13 +133,20 @@
   .npright { width:22%; min-width:140px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; color:var(--dim); font-size:12px; }
   .npvol { display:flex; align-items:center; gap:6px; } .npvol input { width:110px; accent-color:#1ed760; }
   .npdev { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .song .songpic { position:relative; }
+  .songplay { position:absolute; right:6px; bottom:6px; width:34px; height:34px; border-radius:50%; border:0; background:#1ed760; color:#000; font-size:14px; cursor:pointer; opacity:0; transition:opacity .15s; box-shadow:0 2px 8px #0008; }
+  .song:hover .songplay, .songplay:focus { opacity:1; } @media (hover:none) { .songplay { opacity:1; } }
+  .bestrow { margin-bottom:8px; padding:4px 16px 16px; background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+  .bestrow h3 { text-transform:none; letter-spacing:0; font-size:16px; color:var(--text); }
+  .bestrow .grid { grid-template-columns:repeat(auto-fill,minmax(150px,180px)); align-items:start; }
+  .kindtag { display:inline-block; margin-top:6px; padding:1px 7px; border-radius:9px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; background:var(--line); color:var(--text); }
   .trdisc { padding:8px 14px; color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.06em; background:var(--panel); border-top:1px solid var(--line); }
 </style>
 </head>
 <body>
 <header>
   <h1 id="home">&#9670; Kodi Explorer</h1>
-  <input id="q" placeholder="Search a movie, TV show, actor, or director…" autocomplete="off">
+  <input id="q" placeholder="Search movies, TV, people, artists, albums, songs…" autocomplete="off">
   <a id="alt" href="#" style="display:none"></a>
 </header>
 <div id="trail"></div>
@@ -152,6 +159,7 @@
 <script src="tv.js"></script>
 <script src="lists.js"></script>
 <script src="music.js"></script>
+<script src="search.js"></script>
 <script src="nowplaying.js" defer></script>
 <script src="home.js"></script>
 <script>
@@ -252,17 +260,6 @@ const showYear = (y) => showList('year' + y, y, `Highest-rated movies of ${y} (m
   `<div class="hero"><div><h2>${esc(y)}</h2></div></div>`);
 const showGenre = (id, name) => showList('genre' + id, name, `Highest-rated ${name} movies (min. 1000 votes)`,
   { with_genres: id, sort_by: 'vote_average.desc', 'vote_count.gte': 1000 });
-
-async function showSearch(q) {
-  pushTrail('search' + q, 'Search: ' + q);
-  const d = await tmdb('/search/multi', { query: q, include_adult: 'false' });
-  const items = d.results.filter((r) => r.media_type === 'movie' || r.media_type === 'tv' || r.media_type === 'person');
-  view.innerHTML = items.length ? `<div class="grid">${items.map((r) => r.media_type === 'movie'
-    ? card('#/g/movie/' + r.id, r.poster_path, r.title, 'Movie · ' + year(r.release_date))
-    : r.media_type === 'tv' ? card('#/g/tv/' + r.id, r.poster_path, r.name, 'TV · ' + year(r.first_air_date))
-    : card('#/g/person/' + r.id, r.profile_path, r.name, r.known_for_department)).join('')}</div>` : '<p class="msg">No results.</p>';
-  view.insertAdjacentHTML('beforeend', `<p class="msg">Looking for music? <a class="srcl" href="#/music/search/${encodeURIComponent(q)}">Search artists named “${esc(q)}”</a></p>`);
-}
 
 // ---------- Kodi ----------
 function toast(msg, ms = 4000) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = 'none'), ms); }

@@ -12,7 +12,13 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
 
 ## Using it
 
-- Search for a movie or person. Results open in the **graph view**: the item sits in the
+- **One search bar for everything:** type a movie, TV show, actor, director, artist, album or song. Results come in
+  rows by kind (Movies, TV shows, People, Artists, Albums, Songs), best match first. When the words name several
+  kinds of thing (*Purple Rain*: a film, an album and a song) they sit side by side at the top, labelled. Albums and
+  songs are ranked by how widely released or played they are, so the famous one beats a namesake. Songs come from
+  Spotify's search while Spotify is connected (MusicBrainz otherwise); ▶ on a song plays it, a click opens its album
+  with the song marked.
+- Click a movie or person. It opens in the **graph view**: the item sits in the
   centre and its connections (director, cast, studios, year, genres, or a person's films)
   sit on a ring.
 - Click any node to re-centre the graph on it. The breadcrumb trail shows where you have been.
@@ -49,7 +55,7 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
   other cover is saved the first time it is shown, so covers appear instantly after that. The list is stored in
   `public/data/music-home.json`; to update it (for example after the next Grammys) run
   `node scripts/build-music-home.js` (the first run took about an hour; later runs only look up new albums).
-  Or search for an artist or band, then click through their **members**, the bands
+  Or search for an artist or band (the search bar at the top), then click through their **members**, the bands
   they were **part of**, **related acts**, musicians they **played with**, **family & teachers** and their **albums**. An
   album shows who it **features**, who **produced** and **wrote** it, the **musicians** on it and **more by** the same
   artist, plus the **tracklist**: click a song to play the album from that song. The **List view / Graph view** button in

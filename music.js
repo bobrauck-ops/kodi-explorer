@@ -11,6 +11,8 @@
 //     GET  /spotify/artist?id=...     -> { image } artist photo for the centre of the graph
 //     POST /spotify/play {kind:'album'|'artist', spotifyId?, title, artist, year?} -> plays it in the Spotify app
 //          kind:'track' also needs {track, trackNumber}: plays the album starting from that song
+//     GET  /spotify/tracks?q=...      -> { tracks } songs matching the words, most popular first (for the search page)
+//          (POST /spotify/play kind:'track' with spotifyId = the album and trackUri plays exactly that song)
 //     GET  /spotify/now               -> what is playing now (for the now-playing bar), or { connected:false }
 //     POST /spotify/control {action:'play'|'pause'|'next'|'previous'|'seek'|'volume', value?}
 const fs = require('fs');
@@ -383,7 +385,9 @@ module.exports = function music(cfg, root, port) {
       else match = await findArtist(String(p.artist || p.title || ''));
       if (!match) return json(res, 404, { error: `Could not find “${p.title || p.artist}” on Spotify.` });
       let track = null;
-      if (p.kind === 'track') {
+      // A song found by the search already knows its exact Spotify track.
+      if (p.kind === 'track' && sid && /^spotify:track:[A-Za-z0-9]{22}$/.test(p.trackUri || '')) track = { uri: p.trackUri, name: String(p.track || ''), sure: true };
+      else if (p.kind === 'track') {
         track = await findTrack(match.uri, String(p.track || ''), parseInt(p.trackNumber, 10) || 0);
         if (!track) return json(res, 404, { error: `Could not find “${p.track}” on Spotify's copy of “${match.name}”.` });
       }
@@ -399,6 +403,36 @@ module.exports = function music(cfg, root, port) {
       console.log('[spotify] ERROR:', e.message);
       json(res, 502, { error: 'Spotify: ' + e.message });
     }
+  }
+
+  // ---- songs for the search page ----
+  // MusicBrainz has no idea which "Purple Rain" people mean; Spotify's search puts the famous recording first.
+  // Remasters and the like of the same song come back several times; keep the first (best ranked) of each.
+  const trackSearches = new Map();   // query -> { at, list }, for this run of the server
+  async function searchTracks(req, res, url) {
+    const q = (url.searchParams.get('q') || '').trim().slice(0, 200);
+    if (!q) return json(res, 400, { error: 'q is required' });
+    const hit = trackSearches.get(q.toLowerCase());
+    if (hit && Date.now() - hit.at < DAY) return json(res, 200, { tracks: hit.list });
+    try {
+      const d = await api('GET', '/search?type=track&limit=10&q=' + encodeURIComponent(q));
+      const seen = new Set(), list = [];
+      for (const t of (d && d.tracks && d.tracks.items) || []) {
+        if (!t || !t.album) continue;
+        const key = normTrack(t.name) + '|' + norm((t.artists[0] || {}).name);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const imgs = t.album.images || [];
+        list.push({
+          name: t.name, uri: t.uri, artist: (t.artists || []).map((a) => a.name).join(', '), popularity: t.popularity,
+          album: { id: t.album.id, name: t.album.name, type: t.album.album_type, year: (t.album.release_date || '').slice(0, 4),
+            image: ((imgs.find((i) => (i.width || 0) <= 320) || imgs[imgs.length - 1] || {}).url) || '' },
+        });
+        if (list.length >= 12) break;
+      }
+      trackSearches.set(q.toLowerCase(), { at: Date.now(), list });
+      json(res, 200, { tracks: list });
+    } catch (e) { json(res, e.code === 'NOAUTH' ? 401 : 502, { error: e.message }); }
   }
 
   // ---- the now-playing bar ----
@@ -509,6 +543,7 @@ module.exports = function music(cfg, root, port) {
     if (req.method === 'GET' && p === '/spotify/login') { login(req, res, url); return true; }
     if (req.method === 'GET' && p === '/spotify/callback') { callback(req, res, url); return true; }
     if (req.method === 'GET' && p === '/spotify/artist') { artistImage(req, res, url); return true; }
+    if (req.method === 'GET' && p === '/spotify/tracks') { searchTracks(req, res, url); return true; }
     if (req.method === 'POST' && p === '/spotify/play') { play(req, res); return true; }
     if (req.method === 'GET' && p === '/spotify/now') { nowPlaying(req, res); return true; }
     if (req.method === 'POST' && p === '/spotify/control') { control(req, res); return true; }
