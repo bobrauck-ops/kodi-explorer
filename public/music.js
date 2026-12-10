@@ -337,7 +337,20 @@ async function showMusicSearch(q) {
   const list = (d.artists || []).filter((a) => (a.score || 0) >= 60);
   const cards = list.map((a) => {
     const sub = [a.type, a.country || (a.area && a.area.name), yearsOf(a['life-span']), a.disambiguation].filter(Boolean).join(' · ');
-    return `<div class="card" onclick="location.hash='#/g/artist/${a.id}'"><div class="noimg mart">${esc(a.name)}</div><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>`;
+    return `<div class="card" onclick="location.hash='#/g/artist/${a.id}'"><div class="noimg mart" data-mbid="${a.id}">${esc(a.name)}</div><div class="t">${esc(a.name)}</div><div class="s">${esc(sub)}</div></div>`;
   }).join('');
   view.querySelector('.msg').outerHTML = list.length ? `<div class="grid">${cards}</div>${musicCredit}` : '<p class="msg">No artists found.</p>';
+  addSearchPhotos();
+}
+
+// Photos arrive one by one after the results are shown; an artist without one keeps the name card.
+function addSearchPhotos() {
+  for (const el of view.querySelectorAll('.mart[data-mbid]')) {
+    fetch('/artist-photo/' + el.dataset.mbid).then((r) => r.json()).then((j) => {
+      if (!j.image || !el.isConnected) return;
+      const img = new Image();
+      img.className = 'mart'; img.alt = ''; img.src = j.image;
+      img.onload = () => el.replaceWith(img);
+    }).catch(() => { /* keep the name card */ });
+  }
 }

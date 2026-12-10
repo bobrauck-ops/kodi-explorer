@@ -446,18 +446,50 @@ module.exports = function music(cfg, root, port) {
   }
 
   const artistImages = new Map();
+  async function spotifyArtistImage(id) {
+    if (artistImages.has(id)) return artistImages.get(id);
+    const a = await api('GET', '/artists/' + id);
+    const imgs = (a && a.images) || [];
+    // The images come largest first; take the smallest one that is still at least 300 px.
+    const img = (imgs.filter((i) => (i.width || 0) >= 300).pop() || imgs[0] || {}).url || '';
+    artistImages.set(id, img);
+    return img;
+  }
   async function artistImage(req, res, url) {
     const id = url.searchParams.get('id') || '';
     if (!/^[A-Za-z0-9]{22}$/.test(id)) return json(res, 400, { error: 'bad id' });
-    if (artistImages.has(id)) return json(res, 200, { image: artistImages.get(id) });
+    try { json(res, 200, { image: await spotifyArtistImage(id) }); }
+    catch (e) { json(res, e.code === 'NOAUTH' ? 401 : 502, { error: e.message }); }
+  }
+
+  // A photo for a MusicBrainz artist, for the search results. MusicBrainz search results carry no Spotify link, and
+  // looking each artist up on MusicBrainz would take a second apiece, so the Spotify ID comes from Wikidata (P1902),
+  // found by the artist's MusicBrainz ID. Matching by ID, never by name, so a result never shows someone else's photo.
+  // Answers are kept 30 days in cache/artist-photos/ (7 days when there is no photo).
+  const PHOTOS = path.join(root, 'cache', 'artist-photos');
+  async function artistPhoto(res, mbid) {
+    const file = path.join(PHOTOS, mbid + '.json');
     try {
-      const a = await api('GET', '/artists/' + id);
-      const imgs = (a && a.images) || [];
-      // The images come largest first; take the smallest one that is still at least 300 px.
-      const img = (imgs.filter((i) => (i.width || 0) >= 300).pop() || imgs[0] || {}).url || '';
-      artistImages.set(id, img);
-      json(res, 200, { image: img });
-    } catch (e) { json(res, e.code === 'NOAUTH' ? 401 : 502, { error: e.message }); }
+      const st = fs.statSync(file), j = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (Date.now() - st.mtimeMs < (j.image ? 30 : 7) * DAY) return json(res, 200, j);
+    } catch (e) { /* not cached */ }
+    if (!(token && token.refresh_token)) return json(res, 200, { image: '' });   // Spotify not connected: don't remember
+    try {
+      const [q] = await wdHaving('P434', mbid);
+      let spotify = '';
+      if (q) {
+        const e = (await wdGet({ action: 'wbgetentities', ids: q, props: 'claims' })).entities[q] || {};
+        spotify = ((((e.claims || {}).P1902 || [])[0] || {}).mainsnak || {}).datavalue;
+        spotify = spotify && /^[A-Za-z0-9]{22}$/.test(spotify.value) ? spotify.value : '';
+      }
+      const out = { image: spotify ? await spotifyArtistImage(spotify) : '', spotify };
+      fs.mkdirSync(PHOTOS, { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(out));
+      json(res, 200, out);
+    } catch (e) {
+      console.log('[artist-photo] ' + mbid + ': ' + e.message);
+      json(res, 200, { image: '' });
+    }
   }
 
   // Returns true if it handled the request.
@@ -471,6 +503,8 @@ module.exports = function music(cfg, root, port) {
       wikidataMembers(wm[1]).then((j) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(j)); });
       return true;
     }
+    const ap = req.method === 'GET' && p.match(/^\/artist-photo\/([0-9a-f-]{36})$/);
+    if (ap) { artistPhoto(res, ap[1]); return true; }
     if (req.method === 'GET' && p === '/spotify/status') { json(res, 200, { configured: !!CLIENT_ID, connected: !!(token && token.refresh_token) }); return true; }
     if (req.method === 'GET' && p === '/spotify/login') { login(req, res, url); return true; }
     if (req.method === 'GET' && p === '/spotify/callback') { callback(req, res, url); return true; }

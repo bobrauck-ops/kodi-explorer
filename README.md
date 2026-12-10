@@ -65,6 +65,9 @@ by TMDB. Movie data is provided by [The Movie Database](https://www.themoviedb.o
   Band membership is topped up from [Wikidata](https://www.wikidata.org) (free to use, no key): people MusicBrainz does
   not link to a band, such as the Beastie Boys' DJ Hurricane, are added with their years. Its answers are kept for 30
   days in `cache/wikidata/`; if Wikidata cannot be reached, pages show MusicBrainz alone.
+  Artist photos come from Spotify (while it is connected). In search results the artist's Spotify ID is looked up in
+  Wikidata by their MusicBrainz ID, so well-known artists get their photo and others keep a name card; these are kept
+  in `cache/artist-photos/`.
 - **Details & trailer** (next to Play, in both views) opens a panel with the trailer and the
   movie's tagline, overview, release date, runtime, US rating, score, language, countries,
   budget and box office. Nothing is requested from YouTube until you press the trailer's play
