@@ -311,21 +311,40 @@ module.exports = function music(cfg, root, port) {
   }
   async function searchAlbum(title, artist, year) {
     const tries = [`album:${title} artist:${artist}`, `${title} ${artist}`];
+    let best = null;   // the best over both searches; stop early once sure
     for (const q of tries) {
       const d = await api('GET', '/search?type=album&limit=10&q=' + encodeURIComponent(q));
-      let best = null;
       for (const a of (d && d.albums && d.albums.items) || []) {
         if (!a) continue;
         const sameTitle = norm(a.name) === norm(title);
-        const sameArtist = (a.artists || []).some((x) => norm(x.name) === norm(artist));
-        if (!sameArtist && !sameTitle) continue;
+        // "Parade - Music from the Motion Picture Under the Cherry Moon" is the album MusicBrainz calls "Parade".
+        const subTitle = !sameTitle && titleWithSubtitle(a.name, title);
+        const exactArtist = (a.artists || []).some((x) => norm(x.name) === norm(artist));
+        const sameArtist = exactArtist || (a.artists || []).some((x) => artistOverlap(x.name, artist));
+        // Never an album by somebody else: Spandau Ballet's "Parade" is not Prince's. Compilations credited to
+        // "Various Artists" (soundtracks) are the exception, matched by title alone.
+        if (!sameArtist && !(variousArtists(artist) && sameTitle)) continue;
         const y = parseInt(a.release_date, 10), dy = year && y ? Math.abs(y - year) : 0;
-        const score = (sameTitle ? 100 : 0) + (sameArtist ? 50 : 0) + (a.album_type === 'album' ? 10 : 0) - Math.min(dy, 30);
-        if (!best || score > best.score) best = { score, a, sure: sameTitle && sameArtist };
+        // Same artist, other title: kept as a last resort, marked not sure.
+        const score = (sameTitle ? 100 : subTitle ? 80 : 0) + (exactArtist ? 50 : sameArtist ? 40 : 0) + (a.album_type === 'album' ? 10 : 0) - Math.min(dy, 30);
+        if (!best || score > best.score) best = { score, a, sure: (sameTitle || subTitle) && sameArtist };
       }
-      if (best) return { uri: best.a.uri, name: best.a.name, artist: (best.a.artists || []).map((x) => x.name).join(', '), year: (best.a.release_date || '').slice(0, 4), sure: best.sure };
+      if (best && best.sure) break;
     }
-    return null;
+    return best && { uri: best.a.uri, name: best.a.name, artist: (best.a.artists || []).map((x) => x.name).join(', '), year: (best.a.release_date || '').slice(0, 4), sure: best.sure };
+  }
+
+  // "Prince" and "Prince and The Revolution", "Prince & The Revolution": the same act, credited differently.
+  // One name must contain the other as whole words.
+  function artistOverlap(a, b) {
+    const x = ' ' + norm(a) + ' ', y = ' ' + norm(b) + ' ';
+    return x.trim().length > 0 && y.trim().length > 0 && (x.includes(y) || y.includes(x));
+  }
+  const variousArtists = (a) => norm(a) === 'various artists';
+  // Spotify's title is ours plus a subtitle after " - ", ": " or in brackets.
+  function titleWithSubtitle(spotifyTitle, ours) {
+    const sp = String(spotifyTitle || '').toLowerCase(), o = String(ours || '').toLowerCase().trim();
+    return !!o && sp.startsWith(o) && /^\s*(-|:|\(|\[)/.test(sp.slice(o.length));
   }
 
   // A song's title on Spotify often has extras: "Dreams - 2004 Remaster", "Song (feat. X)". Compare without them.
@@ -334,7 +353,7 @@ module.exports = function music(cfg, root, port) {
     .replace(/\s+-\s+.*(remaster|version|mix|edit|mono|stereo|live|demo|take).*$/i, ''));
 
   // Which song on Spotify's edition of the album is this one? By title first; by position only if the title is not found.
-  async function findTrack(albumUri, title, number) {
+  async function findTrack(albumUri, title, number, albumSure) {
     const id = albumUri.split(':').pop();
     let items = [], next = '/albums/' + id + '/tracks?limit=50';
     while (next && items.length < 300) {
@@ -345,7 +364,8 @@ module.exports = function music(cfg, root, port) {
     const want = normTrack(title);
     let t = items.find((x) => normTrack(x.name) === want), sure = true;
     if (!t) { t = items.find((x) => normTrack(x.name).startsWith(want) || want.startsWith(normTrack(x.name))); sure = false; }
-    if (!t && number) { t = items[number - 1]; sure = false; }
+    // By position only on an album we are sure of; on a doubtful one it plays some other band's song 5.
+    if (!t && number && albumSure) { t = items[number - 1]; sure = false; }
     return t ? { uri: t.uri, name: t.name, sure } : null;
   }
 
@@ -388,7 +408,7 @@ module.exports = function music(cfg, root, port) {
       // A song found by the search already knows its exact Spotify track.
       if (p.kind === 'track' && sid && /^spotify:track:[A-Za-z0-9]{22}$/.test(p.trackUri || '')) track = { uri: p.trackUri, name: String(p.track || ''), sure: true };
       else if (p.kind === 'track') {
-        track = await findTrack(match.uri, String(p.track || ''), parseInt(p.trackNumber, 10) || 0);
+        track = await findTrack(match.uri, String(p.track || ''), parseInt(p.trackNumber, 10) || 0, match.sure);
         if (!track) return json(res, 404, { error: `Could not find “${p.track}” on Spotify's copy of “${match.name}”.` });
       }
       const dev = await pickDevice();
