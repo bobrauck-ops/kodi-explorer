@@ -64,6 +64,7 @@
   .hubgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
   .hub { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; cursor:pointer; }
   .hub:hover { border-color:var(--accent); } .hub h3 { margin:0 0 6px; font-size:17px; text-transform:none; letter-spacing:0; color:var(--text); } .hub p { margin:0 0 10px; color:var(--dim); font-size:14px; } .hub span { font-size:13px; color:var(--accent); }
+  .toastbtn { margin-left:10px; background:none; color:var(--accent); border:1px solid var(--accent); border-radius:6px; padding:3px 10px; cursor:pointer; font:inherit; }
   #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--accent); padding:10px 16px; border-radius:8px; display:none; z-index:9; }
   #alt { color:var(--dim); text-decoration:none; font-size:13px; border:1px solid var(--line); border-radius:999px; padding:5px 12px; white-space:nowrap; }
   #alt:hover { color:var(--accent); border-color:var(--accent); }
@@ -271,7 +272,18 @@ const showGenre = (id, name) => showList('genre' + id, name, `Highest-rated ${na
   { with_genres: id, sort_by: 'vote_average.desc', 'vote_count.gte': 1000 });
 
 // ---------- Kodi ----------
-function toast(msg, ms = 4000) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = 'none'), ms); }
+// action (optional): { label, run } adds a button after the message; pressing it hides the message and runs it.
+function toast(msg, ms = 4000, action) {
+  const t = $('#toast');
+  t.textContent = msg;
+  if (action) {
+    const b = document.createElement('button');
+    b.className = 'toastbtn'; b.textContent = action.label;
+    b.onclick = () => { t.style.display = 'none'; action.run(); };
+    t.append(' ', b);
+  }
+  t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (t.style.display = 'none'), ms);
+}
 async function playOnKodi(tmdbId, title, extra = {}) {
   toast('Sending "' + title + '" to Kodi…');
   // If Kodi is not open the server starts it and waits for it, which can take up to a minute.

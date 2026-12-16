@@ -315,24 +315,28 @@ module.exports = function music(cfg, root, port) {
   // separately, so the whole credit never matches; every credited artist being on Spotify's album does. Every one,
   // not any one: the composer is on every recording, and Bach alone would accept any pianist's Goldberg Variations.
   async function searchAlbum(title, artist, year, credits = []) {
+    const names = [artist].concat(credits.flat());   // who we know is credited, for a classical "Composer:" prefix
     const tries = [`album:${title} artist:${artist}`, `${title} ${artist}`];
     let best = null;   // the best over both searches; stop early once sure
     for (const q of tries) {
       const d = await api('GET', '/search?type=album&limit=10&q=' + encodeURIComponent(q));
       for (const a of (d && d.albums && d.albums.items) || []) {
         if (!a) continue;
-        const names = (a.artists || []).map((x) => x.name).concat(credits.flat());
-        const sameTitle = norm(a.name) === norm(title) || classicalCore(a.name, names) === classicalCore(title, names);
+        const sameTitle = norm(a.name) === norm(title) || classicalCore(a.name, names) === classicalCore(title, names)
+          || sameWords(a.name, title);
         // "Parade - Music from the Motion Picture Under the Cherry Moon" is the album MusicBrainz calls "Parade".
         const subTitle = !sameTitle && titleWithSubtitle(a.name, title);
+        // "Peter Gabriel 1: Car" for MusicBrainz's "Peter Gabriel": probably it, but played with a warning.
+        const nearTitle = !sameTitle && !subTitle && wordsAdded(a.name, title);
+        // Never another album, even by the same artist: "Lick My Decals Off, Baby" is not "Trout Mask Replica".
+        if (!sameTitle && !subTitle && !nearTitle) continue;
         const exactArtist = (a.artists || []).some((x) => norm(x.name) === norm(artist));
         const sameArtist = exactArtist || (a.artists || []).some((x) => artistOverlap(x.name, artist)) || allCredited(a.artists || [], credits);
         // Never an album by somebody else: Spandau Ballet's "Parade" is not Prince's. Compilations credited to
         // "Various Artists" (soundtracks) are the exception, matched by title alone.
         if (!sameArtist && !(variousArtists(artist) && sameTitle)) continue;
         const y = parseInt(a.release_date, 10), dy = year && y ? Math.abs(y - year) : 0;
-        // Same artist, other title: kept as a last resort, marked not sure.
-        const score = (sameTitle ? 100 : subTitle ? 80 : 0) + (exactArtist ? 50 : sameArtist ? 40 : 0) + (a.album_type === 'album' ? 10 : 0) - Math.min(dy, 30);
+        const score = (sameTitle ? 100 : subTitle ? 80 : 40) + (exactArtist ? 50 : sameArtist ? 40 : 0) + (a.album_type === 'album' ? 10 : 0) - Math.min(dy, 30);
         if (!best || score > best.score) best = { score, a, sure: (sameTitle || subTitle) && sameArtist };
       }
       if (best && best.sure) break;
@@ -352,6 +356,18 @@ module.exports = function music(cfg, root, port) {
     return y.startsWith(x + ' ') && /^(and|with|feat|featuring|ft) /.test(y.slice(x.length + 1));
   }
   const variousArtists = (a) => norm(a) === 'various artists';
+  // Word for word the same, allowing common abbreviations: "Exile on Main St." and "Exile On Main Street".
+  const ALIASES = [['st', 'street', 'saint'], ['vol', 'volume'], ['pt', 'part'], ['no', 'number'], ['mt', 'mount'], ['dr', 'doctor'], ['mr', 'mister']];
+  function sameWords(a, b) {
+    const x = norm(a).split(' '), y = norm(b).split(' ');
+    return x.length === y.length && x.every((w, i) => w === y[i] || ALIASES.some((g) => g.includes(w) && g.includes(y[i])));
+  }
+  // Spotify's title is ours with words added ("peter gabriel" in "peter gabriel 1 car"), but not a live one. Never the
+  // other way round: Spotify's "Greatest Hits" is not "Simon & Garfunkel's Greatest Hits".
+  function wordsAdded(spotifyTitle, ours) {
+    const sp = norm(spotifyTitle), o = norm(ours);
+    return !!o && sp !== o && (' ' + sp + ' ').includes(' ' + o + ' ') && !/\blive\b/.test(sp.replace(o, ''));
+  }
   // Two or more credited artists, each of them (under either of its names) among Spotify's artists for the album.
   // A composer is often credited by surname alone, and the full names differ by language (MusicBrainz "Fryderyk
   // Chopin", Spotify "Frédéric Chopin"), so a one-word credit may match a Spotify artist's last name.
@@ -359,7 +375,7 @@ module.exports = function music(cfg, root, port) {
   const allCredited = (spotifyArtists, credits) => credits.length > 1 && credits.every((alts) =>
     spotifyArtists.some((x) => alts.some((n) => norm(n) === norm(x.name) || artistOverlap(x.name, n) || sameSurname(x.name, n))));
   // A classical title without what Spotify adds: "Bach: The Goldberg Variations, BWV 988" -> "goldberg variations".
-  // The "Composer:" in front goes only when that composer is credited (names: the album's artists, both sides), so a
+  // The "Composer:" in front goes only when MusicBrainz credits that composer on the album (names), so a
   // title like "Ambient 1: Music for Airports" is left alone. A catalogue number goes only after a comma, the key anywhere.
   function classicalCore(title, names) {
     let s = String(title || '');
@@ -441,7 +457,8 @@ module.exports = function music(cfg, root, port) {
       if (sid) match = { uri: `spotify:${kind}:${sid}`, name: p.title || p.artist, sure: true, linked: true };
       else if (kind === 'album') match = await findAlbum(String(p.title || ''), String(p.artist || ''), parseInt(p.year, 10) || 0, cleanCredits(p.credits));
       else match = await findArtist(String(p.artist || p.title || ''));
-      if (!match) return json(res, 404, { error: `Could not find “${p.title || p.artist}” on Spotify.` });
+      if (!match) return json(res, 404, { notFound: true, error: kind === 'album'
+        ? `“${p.title}” is not on Spotify under that name, so nothing was played.` : `Could not find “${p.artist || p.title}” on Spotify.` });
       let track = null;
       // A song found by the search already knows its exact Spotify track.
       if (p.kind === 'track' && sid && /^spotify:track:[A-Za-z0-9]{22}$/.test(p.trackUri || '')) track = { uri: p.trackUri, name: String(p.track || ''), sure: true };

@@ -206,6 +206,12 @@ async function playOnSpotify(trackIndex) {
     });
     const j = await r.json();
     if (j.login) { MUSIC.spotify = null; return spotifyLogin(); }
+    if (r.status === 404 && j.notFound && f.type === 'album') {
+      // The album is not on Spotify (or not under its name): offer its artist instead of guessing at another album.
+      // A classical album credits the composer first and the performer second; the performer is the one to play.
+      const c = f.credits || [], who = c.length > 1 ? (c[1][1] || c[1][0]) : f.artistName;
+      return toast(j.error, 12000, who && { label: '▶ Play ' + who, run: () => playArtistOnSpotify(who) });
+    }
     if (!r.ok) return toast(j.error || 'Spotify did not start playing.', 7000);
     const m = j.match, tr = j.track;
     const warn = [];
@@ -214,6 +220,19 @@ async function playOnSpotify(trackIndex) {
     toast(warn.length ? `⚠ Not an exact match: ${warn.join(', ')}. Playing on ${j.device}.` : `Playing ${tr ? '“' + tr.name + '” ' : ''}on ${j.device}.`, warn.length ? 9000 : 4000);
     markPlaying(t ? trackIndex : -1);
     setTimeout(npRefresh, 800);   // show it in the now-playing bar
+  } catch (e) { toast('Failed: ' + e.message, 6000); }
+}
+// An artist by name, for when their album is not on Spotify.
+async function playArtistOnSpotify(name) {
+  toast('Starting ' + name + ' on Spotify…', 20000);
+  try {
+    const r = await fetch('/spotify/play', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'artist', artist: name, title: name }) });
+    const j = await r.json();
+    if (j.login) { MUSIC.spotify = null; return spotifyLogin(); }
+    if (!r.ok) return toast(j.error || 'Spotify did not start playing.', 7000);
+    toast((j.match.sure ? '' : '⚠ Not an exact match: ') + 'Playing ' + j.match.name + ' on ' + j.device + '.', j.match.sure ? 4000 : 9000);
+    setTimeout(npRefresh, 800);
   } catch (e) { toast('Failed: ' + e.message, 6000); }
 }
 function markPlaying(i) {
