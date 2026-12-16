@@ -16,7 +16,7 @@ Personal movie, TV and music discovery web app: browse via TMDB, MusicBrainz, Wi
 ## Domain notes
 
 - Unified search (`public/search.js`): one bar finds every kind of item. The guiding example is "Purple Rain", which is a film, an album and a song, all shown together.
-- Songs come from Spotify search, because MusicBrainz ranks covers above originals. Spotify dev mode caps search at 10 results. Spotify closed related-artists and recommendations to new apps, which is why the artist graphs use MusicBrainz.
+- Songs come from Spotify search, because MusicBrainz ranks covers above originals. Spotify returns at most 10 search results per request, so song search asks for two pages. Spotify closed related-artists and recommendations to new apps, which is why the artist graphs use MusicBrainz.
 - MusicBrainz often returns 503 under load, so the server retries and caches. Band membership merges in Wikidata (`wbgetentities` / `haswbstatement`; SPARQL times out).
 - Never accept another artist's album with the same title when matching Spotify albums (Parade by Prince, not Spandau Ballet).
 - Lists come from Wikipedia (CC BY-SA). Copyrighted editorial lists such as Rolling Stone 500 were rejected.

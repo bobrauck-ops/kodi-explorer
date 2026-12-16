@@ -11,7 +11,7 @@
 //     GET  /spotify/artist?id=...     -> { image } artist photo for the centre of the graph
 //     POST /spotify/play {kind:'album'|'artist', spotifyId?, title, artist, year?} -> plays it in the Spotify app
 //          kind:'track' also needs {track, trackNumber}: plays the album starting from that song
-//     GET  /spotify/tracks?q=...      -> { tracks } songs matching the words, most popular first (for the search page)
+//     GET  /spotify/tracks?q=...      -> { tracks } up to 20 songs matching the words, in Spotify's order (for the search page)
 //          (POST /spotify/play kind:'track' with spotifyId = the album and trackUri plays exactly that song)
 //     GET  /spotify/now               -> what is playing now (for the now-playing bar), or { connected:false }
 //     POST /spotify/control {action:'play'|'pause'|'next'|'previous'|'seek'|'volume', value?}
@@ -435,9 +435,12 @@ module.exports = function music(cfg, root, port) {
     const hit = trackSearches.get(q.toLowerCase());
     if (hit && Date.now() - hit.at < DAY) return json(res, 200, { tracks: hit.list });
     try {
-      const d = await api('GET', '/search?type=track&limit=10&q=' + encodeURIComponent(q));
+      // Spotify gives at most 10 per request, so ask for the first two pages together. Later pages drift off topic.
+      const pages = await Promise.all([0, 10].map((off) =>
+        api('GET', '/search?type=track&limit=10&offset=' + off + '&q=' + encodeURIComponent(q))
+          .catch((e) => { if (off === 0) throw e; return null; })));   // a failed second page just means fewer songs
       const seen = new Set(), list = [];
-      for (const t of (d && d.tracks && d.tracks.items) || []) {
+      for (const t of pages.flatMap((d) => (d && d.tracks && d.tracks.items) || [])) {
         if (!t || !t.album) continue;
         const key = normTrack(t.name) + '|' + norm((t.artists[0] || {}).name);
         if (seen.has(key)) continue;
@@ -448,7 +451,7 @@ module.exports = function music(cfg, root, port) {
           album: { id: t.album.id, name: t.album.name, type: t.album.album_type, year: (t.album.release_date || '').slice(0, 4),
             image: ((imgs.find((i) => (i.width || 0) <= 320) || imgs[imgs.length - 1] || {}).url) || '' },
         });
-        if (list.length >= 12) break;
+        if (list.length >= 20) break;
       }
       trackSearches.set(q.toLowerCase(), { at: Date.now(), list });
       json(res, 200, { tracks: list });

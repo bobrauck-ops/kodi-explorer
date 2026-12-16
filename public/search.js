@@ -168,7 +168,7 @@ async function searchSongs(q, nq) {
 const plainSong = (s) => s.replace(/\s*[([](feat|ft|with)\.? [^)\]]*[)\]]/gi, '')
   .replace(/\s+-\s+.*\b(remaster(ed)?|version|mix|edit|mono|stereo|live|demo|take)\b.*$/i, '').trim() || s;
 
-// Songs from Spotify, most popular first. null when Spotify is not connected (the caller falls back to MusicBrainz).
+// Songs from Spotify, in its order (up to 20). null when Spotify is not connected (the caller falls back to MusicBrainz).
 async function spotifySongs(q) {
   const st = await spotifyStatus();
   if (!st.connected) return null;
