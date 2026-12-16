@@ -335,16 +335,23 @@ module.exports = function music(cfg, root, port) {
   }
 
   // "Prince" and "Prince and The Revolution", "Prince & The Revolution": the same act, credited differently.
-  // One name must contain the other as whole words.
+  // The longer name must be the shorter one plus "and ..." or "with ...", ignoring a leading "The". Merely containing
+  // the name is not enough: "The Glenn Gould School" is not Glenn Gould, and "Prince Buster" is not Prince.
   function artistOverlap(a, b) {
-    const x = ' ' + norm(a) + ' ', y = ' ' + norm(b) + ' ';
-    return x.trim().length > 0 && y.trim().length > 0 && (x.includes(y) || y.includes(x));
+    const strip = (s) => norm(s).replace(/^the /, '');
+    let x = strip(a), y = strip(b);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    if (x.length > y.length) [x, y] = [y, x];
+    return y.startsWith(x + ' ') && /^(and|with|feat|featuring|ft) /.test(y.slice(x.length + 1));
   }
   const variousArtists = (a) => norm(a) === 'various artists';
-  // Spotify's title is ours plus a subtitle after " - ", ": " or in brackets.
+  // Spotify's title is ours plus a subtitle after " - ", ": " or in brackets. Not a live one, though:
+  // "Music for Airports: Live" is another recording (by Bang On A Can), not Brian Eno's album.
   function titleWithSubtitle(spotifyTitle, ours) {
     const sp = String(spotifyTitle || '').toLowerCase(), o = String(ours || '').toLowerCase().trim();
-    return !!o && sp.startsWith(o) && /^\s*(-|:|\(|\[)/.test(sp.slice(o.length));
+    const rest = sp.slice(o.length);
+    return !!o && sp.startsWith(o) && /^\s*(-|:|\(|\[)/.test(rest) && !/\blive\b/.test(rest);
   }
 
   // A song's title on Spotify often has extras: "Dreams - 2004 Remaster", "Song (feat. X)". Compare without them.
