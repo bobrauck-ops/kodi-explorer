@@ -9,7 +9,8 @@
 //     GET  /spotify/login?return=...  -> sends you to Spotify to approve the app
 //     GET  /spotify/callback          -> Spotify sends you back here (must match the Redirect URI in the Spotify app)
 //     GET  /spotify/artist?id=...     -> { image } artist photo for the centre of the graph
-//     POST /spotify/play {kind:'album'|'artist', spotifyId?, title, artist, year?} -> plays it in the Spotify app
+//     POST /spotify/play {kind:'album'|'artist', spotifyId?, title, artist, year?, credits?} -> plays it in the Spotify app
+//          (credits: the album's credited artists as [[credited name, full name], ...], for classical albums)
 //          kind:'track' also needs {track, trackNumber}: plays the album starting from that song
 //     GET  /spotify/tracks?q=...      -> { tracks } up to 20 songs matching the words, in Spotify's order (for the search page)
 //          (POST /spotify/play kind:'track' with spotifyId = the album and trackUri plays exactly that song)
@@ -304,23 +305,28 @@ module.exports = function music(cfg, root, port) {
     .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
 
   const albumMatches = new Map();   // "title|artist|year" -> match, for this run of the server
-  async function findAlbum(title, artist, year) {
-    const key = [title, artist, year].join('|');
-    if (!albumMatches.has(key)) albumMatches.set(key, await searchAlbum(title, artist, year));
+  async function findAlbum(title, artist, year, credits) {
+    const key = [title, artist, year, JSON.stringify(credits)].join('|');
+    if (!albumMatches.has(key)) albumMatches.set(key, await searchAlbum(title, artist, year, credits));
     return albumMatches.get(key);
   }
-  async function searchAlbum(title, artist, year) {
+  // credits: the album's credited artists, each as [credited name, full name] (Bach -> Johann Sebastian Bach), when
+  // known. A classical album credits the composer and the performer ("Bach; Glenn Gould"), and Spotify lists them
+  // separately, so the whole credit never matches; every credited artist being on Spotify's album does. Every one,
+  // not any one: the composer is on every recording, and Bach alone would accept any pianist's Goldberg Variations.
+  async function searchAlbum(title, artist, year, credits = []) {
     const tries = [`album:${title} artist:${artist}`, `${title} ${artist}`];
     let best = null;   // the best over both searches; stop early once sure
     for (const q of tries) {
       const d = await api('GET', '/search?type=album&limit=10&q=' + encodeURIComponent(q));
       for (const a of (d && d.albums && d.albums.items) || []) {
         if (!a) continue;
-        const sameTitle = norm(a.name) === norm(title);
+        const names = (a.artists || []).map((x) => x.name).concat(credits.flat());
+        const sameTitle = norm(a.name) === norm(title) || classicalCore(a.name, names) === classicalCore(title, names);
         // "Parade - Music from the Motion Picture Under the Cherry Moon" is the album MusicBrainz calls "Parade".
         const subTitle = !sameTitle && titleWithSubtitle(a.name, title);
         const exactArtist = (a.artists || []).some((x) => norm(x.name) === norm(artist));
-        const sameArtist = exactArtist || (a.artists || []).some((x) => artistOverlap(x.name, artist));
+        const sameArtist = exactArtist || (a.artists || []).some((x) => artistOverlap(x.name, artist)) || allCredited(a.artists || [], credits);
         // Never an album by somebody else: Spandau Ballet's "Parade" is not Prince's. Compilations credited to
         // "Various Artists" (soundtracks) are the exception, matched by title alone.
         if (!sameArtist && !(variousArtists(artist) && sameTitle)) continue;
@@ -346,6 +352,26 @@ module.exports = function music(cfg, root, port) {
     return y.startsWith(x + ' ') && /^(and|with|feat|featuring|ft) /.test(y.slice(x.length + 1));
   }
   const variousArtists = (a) => norm(a) === 'various artists';
+  // Two or more credited artists, each of them (under either of its names) among Spotify's artists for the album.
+  // A composer is often credited by surname alone, and the full names differ by language (MusicBrainz "Fryderyk
+  // Chopin", Spotify "Frédéric Chopin"), so a one-word credit may match a Spotify artist's last name.
+  const sameSurname = (full, one) => { const o = norm(one); return !o.includes(' ') && norm(full).split(' ').pop() === o; };
+  const allCredited = (spotifyArtists, credits) => credits.length > 1 && credits.every((alts) =>
+    spotifyArtists.some((x) => alts.some((n) => norm(n) === norm(x.name) || artistOverlap(x.name, n) || sameSurname(x.name, n))));
+  // A classical title without what Spotify adds: "Bach: The Goldberg Variations, BWV 988" -> "goldberg variations".
+  // The "Composer:" in front goes only when that composer is credited (names: the album's artists, both sides), so a
+  // title like "Ambient 1: Music for Airports" is left alone. A catalogue number goes only after a comma, the key anywhere.
+  function classicalCore(title, names) {
+    let s = String(title || '');
+    const m = s.match(/^([^:]{1,40}):\s+(.+)$/);
+    if (m) {
+      const pre = norm(m[1]), last = pre.split(' ').pop();
+      if (names.some((n) => { const x = norm(n); return x && (x === pre || x.split(' ').pop() === last); })) s = m[2];
+    }
+    s = s.replace(/,\s*(bwv|hwv|kv?|op|opus|d|hob|rv|wwv|sz|woo)\.?\s*[0-9]+[a-z]?(?![0-9a-z])/gi, '');
+    // The key goes too: "Symphony No. 9 in D Minor" is MusicBrainz's "Symphony no. 9".
+    return norm(s).replace(/^the /, '').replace(/ in [a-g]( flat| sharp)? (major|minor)\b/, '').replace(/\s+/g, ' ').trim();
+  }
   // Spotify's title is ours plus a subtitle after " - ", ": " or in brackets. Not a live one, though:
   // "Music for Airports: Live" is another recording (by Bang On A Can), not Brian Eno's album.
   function titleWithSubtitle(spotifyTitle, ours) {
@@ -397,6 +423,11 @@ module.exports = function music(cfg, root, port) {
     return ds.find((d) => d.is_active) || ds.find((d) => d.type === 'Computer') || ds[0];
   }
 
+  // [[credited name, full name], ...] from the page: at most 8, plain strings only.
+  const cleanCredits = (c) => (Array.isArray(c) ? c : []).slice(0, 8)
+    .map((alts) => (Array.isArray(alts) ? alts : []).filter((n) => typeof n === 'string' && n.trim()).slice(0, 2).map((n) => n.slice(0, 200)))
+    .filter((alts) => alts.length);
+
   async function play(req, res) {
     let body = '';
     for await (const c of req) body += c;
@@ -408,7 +439,7 @@ module.exports = function music(cfg, root, port) {
     try {
       let match;
       if (sid) match = { uri: `spotify:${kind}:${sid}`, name: p.title || p.artist, sure: true, linked: true };
-      else if (kind === 'album') match = await findAlbum(String(p.title || ''), String(p.artist || ''), parseInt(p.year, 10) || 0);
+      else if (kind === 'album') match = await findAlbum(String(p.title || ''), String(p.artist || ''), parseInt(p.year, 10) || 0, cleanCredits(p.credits));
       else match = await findArtist(String(p.artist || p.title || ''));
       if (!match) return json(res, 404, { error: `Could not find “${p.title || p.artist}” on Spotify.` });
       let track = null;

@@ -166,6 +166,8 @@ async function loadAlbumFocus(id) {
   return {
     type: 'album', id, title: rg.title, music: true, img: cover(id, 500), year: +yr || 0, tracks: trackList,
     artistName: creditName(rg['artist-credit']),
+    // Each credited artist as [name on this album, their own name]: "Bach; Glenn Gould" -> Bach and Glenn Gould, separately.
+    credits: (rg['artist-credit'] || []).map((c) => [c.name, c.artist && c.artist.name]),
     spotifyId: spotifyIdFrom(r && r.relations, 'album') || spotifyIdFrom(rg.relations, 'album'),
     sub: [creditName(rg['artist-credit']), yr, tracks.length ? tracks.length + ' tracks' : '', ...genres].filter(Boolean).join(' · '),
     overview: [rg.disambiguation, 'Credits from the ' + (pick && pick.date ? pick.date.slice(0, 4) + ' ' : '') + 'release' + (pick && pick.country ? ' (' + pick.country + ')' : '') + ' on MusicBrainz.'].filter(Boolean).join(' · '),
@@ -199,7 +201,7 @@ async function playOnSpotify(trackIndex) {
   try {
     const r = await fetch('/spotify/play', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ kind: t ? 'track' : f.type, spotifyId: f.spotifyId, title: f.title, artist: f.artistName, year: f.year,
+      body: JSON.stringify({ kind: t ? 'track' : f.type, spotifyId: f.spotifyId, title: f.title, artist: f.artistName, year: f.year, credits: f.credits,
         ...(t ? { track: t.title, trackNumber: t.n, trackUri: f.trackUri || '' } : {}) }),
     });
     const j = await r.json();
